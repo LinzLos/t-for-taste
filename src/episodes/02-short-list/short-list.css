@@ -1,0 +1,38 @@
+/* Only what this episode adds to the shared composer. Everything else is composer.css. */
+
+/* The heading over the list. It is the question the system is asking, so it reads as a question and
+   sits closer to the chips than to the field. */
+.offer-head { margin: 14px 0 8px; font-family: var(--sans); font-size: 18px; color: var(--muted); }
+
+/* Committed words are words. The ones it is still deciding on stay quiet, so you can watch it settle
+   without the line jumping when it does. */
+.heard-final { color: var(--ink); }
+.heard-interim { color: var(--muted); }
+
+/* Where the audio goes. Muted, but never hidden and never dismissable: it is on screen for exactly
+   as long as the words are leaving the machine. */
+.note--where { color: var(--muted); }
+
+/* The steps so far. Above the field in both modes, because the field is either your words or your
+   typing and neither is a place to park what you already decided. */
+.steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+/* Smaller than the field. A step is a decision already made: it should be legible and calm, not
+   compete with the words arriving right now. */
+.steps .token { font-size: 18px; padding: 7px 12px; }
+.step { display: inline-flex; align-items: center; gap: 8px; }
+.step-arrow { color: var(--muted); font-family: var(--sans); }
+.steps .built-warn { font-family: var(--sans); font-size: 16px; color: var(--hot); }
+
+/* The list is an answer to the question sitting left-aligned above it, so it starts where the
+   question starts. Centred is right for T no. 1, where the row is full and has no heading. */
+.chips { justify-content: flex-start; }
+
+/* This episode carries more than the voice slice — steps, field, the disclosure, the question and
+   the list — and the chassis caps the stage at 62vh. On a short laptop that cap, not the declared
+   height, is what binds, so the rhythm here is tighter than T no. 1's by a few pixels each.
+   Verified at 620 and 900 tall: the list stays inside the frame at both. */
+.composer { gap: 10px; }
+.steps { margin-bottom: 4px; }
+.offer-head { margin: 6px 0 6px; }
+.chips { min-height: 44px; }
+.note--where { margin: 0; }

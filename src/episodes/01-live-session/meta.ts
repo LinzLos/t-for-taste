@@ -14,7 +14,7 @@ export const meta: EpisodeMeta = {
     is: 'A voice button that smiles and dances when you talk.',
     does: 'Press the grip and it listens through your mic, nothing else. The dots unroll into a sound meter, and only your voice moves it. Press again and it asks: go on, keep it, or close.',
     why: 'A thing you press, that answers only you when you need it. It can be put away and brought back.',
-    not: "It doesn't write down what you say. That's a different build. This one is the press, and the listening. Next is how what you say becomes a command, and where it gets saved.",
+    not: "It doesn't write down what you say. That's a different build — t no. 2, The Short List, which does write it down and says where the words go. This one is only the press, and the listening.",
   },
   // Six colours, one job each. The three that mean something are the ones a viewer has to learn.
   // Every colour the episode uses, and the one job each has. Restraint is not a short list — it is

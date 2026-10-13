@@ -4,6 +4,7 @@ import { metas } from './registry'
 
 const loaders: Record<string, () => Promise<{ default: React.ComponentType }>> = {
   'live-session': () => import('./01-live-session'),
+  'short-list': () => import('./02-short-list'),
   'some-days': () => import('./04-some-days'),
 }
 

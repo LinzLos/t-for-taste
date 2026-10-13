@@ -52,3 +52,28 @@ export const looksLikeWords = (raw: string) => {
   const ok = (w: string) => /^[#@]\w+$/.test(w) || /^\d+([.:]\d+)?%?$/.test(w) || (/[aeiouy]/i.test(w) && !/[bcdfghjklmnpqrstvwxz]{5,}/i.test(w))
   return words.every(ok) && words.join('').replace(/[^a-z]/gi, '').length >= 3
 }
+
+// Typing and speaking need different matching. Typing gives fragments, so a substring on the label is
+// right. Speaking gives whole sentences — "when a page is saved, summarize it for growers" — and a
+// substring finds nothing in that. So this looks the other way round: which of a capability's own
+// words did you actually say?
+//
+// The rule, in one sentence: half the words in its name, and at least one. A short name has to land
+// almost whole; a long one can lose a word to a misheard syllable and still be the thing you meant.
+// Deliberately not fuzzy — a score nobody can predict is a system guessing at you on camera.
+const FILLER = new Set(['a', 'an', 'the', 'it', 'to', 'of', 'and', 'is', 'be', 'that'])
+const words = (s: string) => (s.toLowerCase().match(/[a-z#@][\w#@]*/g) ?? []).filter(w => !FILLER.has(w))
+
+export const matchSpoken = (said: string, extra: Capability[] = []): Capability[] => {
+  const heard = new Set(words(said))
+  if (!heard.size) return []
+  return [...CAPABILITIES, ...extra]
+    .map(c => {
+      const own = words(c.label)
+      const hit = own.filter(w => heard.has(w)).length
+      return { c, hit, score: own.length ? hit / own.length : 0 }
+    })
+    .filter(m => m.hit >= 1 && m.score >= 0.5)
+    .sort((a, b) => b.score - a.score || b.hit - a.hit)
+    .map(m => m.c)
+}

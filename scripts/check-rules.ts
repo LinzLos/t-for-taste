@@ -1,5 +1,5 @@
 // A quick check of the chip rules without a browser. `npx tsx scripts/check-rules.ts`
-import { CAPABILITIES, match, asYours, looksLikeWords } from '../src/episodes/01-live-session/capabilities'
+import { CAPABILITIES, match, asYours, looksLikeWords } from '../src/composer/capabilities'
 
 const rows: [string, number, number][] = [
   ['every connected capability is offered', match('').length, CAPABILITIES.length],

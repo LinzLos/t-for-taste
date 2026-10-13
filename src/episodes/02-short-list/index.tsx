@@ -1,0 +1,254 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useReducedMotion } from '../../chassis/use-reduced-motion'
+import { asYours, looksLikeWords, match, matchSpoken, type Capability } from '../../composer/capabilities'
+import { Gripper, type GripperHandle } from '../../composer/Gripper'
+import { Ear } from '../../composer/Ear'
+import { useMic } from '../../composer/use-mic'
+import { useSpeech } from '../../composer/use-speech'
+import { EASE } from '../../composer/motion'
+import '../../composer/composer.css'
+import './short-list.css'
+
+const MAX_LINES = 5
+
+// T no. 1 listened and threw the sound away. This one asks the browser for the words, which is a
+// different promise to the person speaking, so the field states where the audio goes for as long as
+// it is going there. The disclosure is not a one-time notice: it is on screen the whole time.
+
+export default function ShortList() {
+  const { reduced } = useReducedMotion()
+  const [open, setOpen] = useState(false) // the grip opens the composer; nothing else does
+  const [tokens, setTokens] = useState<Capability[]>([])
+  const [learned, setLearned] = useState<Capability[]>([]) // phrases committed as requests, offered back as hers
+  const [query, setQuery] = useState('') // only used when the keyboard is the fallback
+  const [note, setNote] = useState<string | null>(null)
+  const [leaving, setLeaving] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const field = useRef<HTMLTextAreaElement>(null)
+  const grip = useRef<GripperHandle>(null)
+  const gripButton = useRef<HTMLButtonElement>(null)
+
+  // Two hooks, two jobs: the mic moves the meter, the recogniser brings the words. They are separate
+  // because they fail separately — a browser can hear you and still have no way to transcribe.
+  const mic = useMic(levels => grip.current?.setLevels(levels))
+  const speech = useSpeech()
+  const listening = mic.state === 'on' || mic.state === 'pending'
+
+  const shut = useCallback(() => {
+    mic.stop(); mic.dismiss(); speech.stop(); speech.clear(); speech.dismiss()
+    setOpen(false); setTokens([]); setQuery(''); setNote(null); setLeaving(false)
+    gripButton.current?.focus() // focus goes back to the handle, not off the page
+  }, [mic, speech])
+
+  // Closing is the one move that throws something away, so it asks first when there is something.
+  const close = useCallback(() => {
+    if (leaving) { shut(); return } // asked once already: the second press is the answer
+    if (listening) { mic.stop(); speech.stop(); setLeaving(true); return }
+    if (tokens.length || query.trim() || speech.heard) { setLeaving(true); return }
+    shut()
+  }, [leaving, listening, mic, speech, tokens.length, query, shut])
+
+  const keepGoing = useCallback(() => {
+    setLeaving(false)
+    if (speech.supported) { mic.dismiss(); speech.dismiss(); void mic.start(); speech.start() }
+    else field.current?.focus()
+  }, [mic, speech])
+
+  // One press opens it already listening — the mic is started inside the click, which is what iOS
+  // needs. With no recogniser in this browser there is nothing to listen for, so it opens to the
+  // keyboard instead of miming a feature that is not there.
+  const press = useCallback(() => {
+    if (!open) {
+      setOpen(true)
+      if (speech.supported) { void mic.start(); speech.start() }
+      else setTimeout(() => field.current?.focus(), 0)
+      return
+    }
+    close()
+  }, [open, close, mic, speech])
+
+  type Phase = 'closed' | 'rest' | 'typing' | 'pending' | 'listening' | 'stopped' | 'denied' | 'unsupported' | 'error' | 'leaving'
+  const phase: Phase = !open ? 'closed'
+    : leaving ? 'leaving'
+    : !speech.supported ? 'unsupported'
+    : speech.state === 'denied' || mic.state === 'denied' ? 'denied'
+    : speech.state === 'error' || mic.state === 'lost' ? 'error'
+    : mic.state === 'pending' ? 'pending'
+    : mic.state === 'on' ? 'listening'
+    : mic.state === 'stopped' || mic.state === 'cancelled' ? 'stopped'
+    : focused ? 'typing' : 'rest'
+
+  // The keyboard is the fallback, never a second way in: it appears only when the voice cannot work.
+  const typeMode = phase === 'unsupported' || phase === 'denied' || phase === 'error' || phase === 'typing' || phase === 'rest'
+  useEffect(() => { if (typeMode && open) field.current?.focus() }, [typeMode, open])
+
+  // What the matching reads. Speaking gives sentences and typing gives fragments, so each gets the
+  // matcher built for it. Interim words count: the list narrowing while you are still talking is the
+  // whole of what this episode has to show.
+  const said = typeMode ? query : speech.heard
+  const taken = useMemo(() => new Set(tokens.map(t => t.id)), [tokens])
+  const found = useMemo(
+    () => (typeMode ? match(query, learned) : matchSpoken(speech.heard, learned)),
+    [typeMode, query, speech.heard, learned],
+  )
+  const offer = useMemo(() => found.filter(c => !taken.has(c.id)), [found, taken])
+  // Nothing matched, and you have said enough for that to mean something rather than just be early.
+  const nothing = said.trim().length > 2 && offer.length === 0
+
+  const take = useCallback((c: Capability) => {
+    setTokens(t => [...t, c])
+    setQuery(''); setNote(null)
+    speech.clear() // the next phrase starts from nothing, so the list is about what you say next
+    if (typeMode) field.current?.focus()
+  }, [speech, typeMode])
+
+  // Asking for something nothing can do commits it anyway, as yours: outlined, never filled, so a
+  // workflow shows at a glance which of its steps are real and which are still requests.
+  const askAnyway = useCallback(() => {
+    const label = said.trim(); if (!label) return
+    if (!looksLikeWords(label)) { setNote('Not sure what that means. Try words, like: summarize it for #growers'); return }
+    const c = asYours(label)
+    setLearned(l => (l.some(x => x.id === c.id) ? l : [...l, c]))
+    take(c)
+  }, [said, take])
+
+  const drop = useCallback((i: number) => setTokens(t => t.filter((_, n) => n !== i)), [])
+
+  // Growth: the box follows the text, never eased — an eased height makes typing feel laggy.
+  const lineH = useRef(0)
+  useEffect(() => {
+    const el = field.current; if (!el) return
+    if (!lineH.current) lineH.current = parseFloat(getComputedStyle(el).lineHeight) || 34
+    el.style.height = 'auto'
+    el.style.height = `${Math.min(el.scrollHeight, lineH.current * MAX_LINES)}px`
+  }, [query, tokens])
+
+  const status = ({ closed: 'idle', rest: 'drafting', typing: 'drafting', pending: 'asking', listening: 'listening',
+    stopped: 'stopped', denied: 'no microphone', unsupported: 'no speech here', error: 'trouble', leaving: 'stopped' } as const)[phase]
+  const tone = ({ closed: 'muted', rest: 'ink', typing: 'ink', pending: 'active', listening: 'live',
+    stopped: 'muted', denied: 'hot', unsupported: 'hot', error: 'hot', leaving: 'muted' } as const)[phase]
+
+  const line = phase === 'leaving' ? 'You have something here. Keep going, or close?'
+    : phase === 'pending' ? 'The browser is asking for the microphone.'
+    : phase === 'listening' ? (speech.heard ? '' : 'Listening. Say what it should do.')
+    : phase === 'stopped' ? (speech.heard ? '' : 'Stopped listening.')
+    : phase === 'denied' ? 'Microphone not allowed. Type instead.'
+    : phase === 'unsupported' ? 'This browser cannot turn speech into text. Type instead.'
+    : phase === 'error' ? 'The words stopped arriving. Press the grip to try again, or type.'
+    : tokens.length ? 'and then…' : 'Describe your workflow'
+
+  const gripLabel = !open ? 'open the composer and listen' : listening ? 'stop listening' : 'close the composer'
+  const gripMode = phase === 'listening' ? 'listening' : phase === 'pending' ? 'pending' : phase === 'typing' ? 'typing' : open ? 'open' : 'rest'
+  const edge = phase === 'denied' || phase === 'unsupported' || phase === 'error' ? ' field--denied'
+    : phase === 'typing' || phase === 'pending' || phase === 'listening' ? ' field--on' : ''
+  const spring = reduced ? { duration: 0 } : { type: 'spring' as const, stiffness: 520, damping: 34, mass: 0.7 }
+
+  return (
+    <div className="session"
+      onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); if (listening) { mic.stop(); speech.stop() } else if (open) close() } }}>
+      <header className="bar">
+        <span className="brand">
+          <span className="agent">The Short List</span>
+          <span className="tagline">Say it, and see what it can actually do.</span>
+        </span>
+        <span className="scope">
+          <span className="status" data-tone={tone} aria-live="polite">{status}</span>
+        </span>
+      </header>
+
+      <button type="button" className="grip" ref={gripButton} aria-expanded={open} aria-label={gripLabel}
+        onMouseDown={e => e.preventDefault()} onClick={press}>
+        <Gripper ref={grip} mode={gripMode} denied={phase === 'denied' || phase === 'unsupported' || phase === 'error'} />
+      </button>
+
+      {open && (
+        <div className="composer">
+          {/* What you have made so far, in both modes and from the first step. Voice used to show
+              nothing here until the second pick, so a step you had just chosen simply vanished.
+              Each one is removable: a step you cannot take back is a trapdoor. */}
+          {!!tokens.length && (
+            <div className="steps">
+              <AnimatePresence initial={false}>
+                {tokens.map((t, i) => (
+                  <motion.span key={t.id} layout={!reduced} className="step" transition={spring} exit={{ opacity: 0, scale: 0.92 }}>
+                    {i > 0 && <span className="step-arrow" aria-hidden>→</span>}
+                    <button type="button" className={`token token--${t.kind}`} aria-label={`remove ${t.label}`}
+                      onMouseDown={e => e.preventDefault()} onClick={() => drop(i)}>{t.label}</button>
+                  </motion.span>
+                ))}
+              </AnimatePresence>
+              {tokens.some(t => t.kind === 'yours') && <span className="built-warn">one step is not connected yet</span>}
+            </div>
+          )}
+
+          <div className={`field${edge}`}>
+            {typeMode ? (
+              <div className="field-inner">
+                <span className="sr-only" role="status" aria-live="polite">{line}</span>
+                <textarea ref={field} className="input" rows={1} value={query} placeholder={line}
+                  onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+                  onChange={e => { setQuery(e.target.value); setNote(null) }}
+                  onKeyDown={e => {
+                    if (e.key === 'Backspace' && !query && tokens.length) setTokens(t => t.slice(0, -1))
+                    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (offer[0]) take(offer[0]); else askAnyway() }
+                  }} />
+              </div>
+            ) : (
+              <>
+                {/* What it has committed to reads as words; what it is still deciding stays faint, so you
+                    can watch it change its mind without the page shifting when it settles. */}
+                <p className="input voice-line" role="status" aria-live="polite">
+                  {speech.final && <span className="heard-final">{speech.final}</span>}
+                  {speech.interim && <span className="heard-interim">{speech.final ? ' ' : ''}{speech.interim}</span>}
+                  {!speech.heard && line}
+                </p>
+                {(phase === 'pending' || phase === 'listening') && <Ear live={phase === 'listening'} />}
+              </>
+            )}
+
+            {phase === 'leaving' && (
+              <span className="answers">
+                <button type="button" className="answer answer--keep" onMouseDown={e => e.preventDefault()} onClick={keepGoing}>keep going</button>
+                <button type="button" className="answer" onMouseDown={e => e.preventDefault()} onClick={shut}>close</button>
+              </span>
+            )}
+          </div>
+
+          {/* The promise T no. 1 made was that nothing was written down. This one writes it down, so it
+              says where the words go, for as long as they are going there. */}
+          {(phase === 'listening' || phase === 'pending') && (
+            <p className="note note--where">{speech.service} turns what you say into text. The audio leaves this machine.</p>
+          )}
+          {note && <p className="note">{note}</p>}
+
+          {!!offer.length && (
+            <>
+              <p className="offer-head">{said.trim() ? 'Do you mean these?' : 'It can do these things'}</p>
+              <div className="chips">
+                <AnimatePresence mode="popLayout" initial={false}>
+                  {offer.map((c, i) => (
+                    <motion.button key={c.id} type="button" layout={!reduced}
+                      className={`chip chip--${c.kind}${i === 0 && said.trim() ? ' chip--top' : ''}`}
+                      initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+                      exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, transition: { duration: 0.1, ease: [0.32, 0, 0.67, 0] } }}
+                      transition={reduced ? { duration: 0 } : { duration: 0.18, delay: i * 0.012, ease: EASE }}
+                      onClick={() => take(c)}>{c.label}</motion.button>
+                  ))}
+                </AnimatePresence>
+              </div>
+            </>
+          )}
+
+          {nothing && (
+            <motion.div className="empty" initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22, ease: EASE }}>
+              <span>No match. Nothing connected does that yet.</span>
+              <button type="button" className="chip chip--offer" onMouseDown={e => e.preventDefault()} onClick={askAnyway}>Ask for it anyway</button>
+            </motion.div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}

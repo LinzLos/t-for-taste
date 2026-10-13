@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
 import { animate, useMotionValue } from 'motion/react'
-import { useReducedMotion } from '../../chassis/use-reduced-motion'
+import { useReducedMotion } from '../chassis/use-reduced-motion'
 import { EASE } from './motion'
 
 // One SVG, one viewBox, so it is the same drawing at 56px on a desktop and 44px on a phone.

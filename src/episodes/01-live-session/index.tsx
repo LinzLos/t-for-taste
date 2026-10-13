@@ -3,11 +3,12 @@ import { useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion, useAnimate } from 'motion/react'
 import { useReducedMotion } from '../../chassis/use-reduced-motion'
 import { useRegisterBeats } from '../../chassis/use-beats'
-import { CAPABILITIES, SCRIPT, asYours, heard, looksLikeWords, match, type Capability } from './capabilities'
-import { Gripper, type GripperHandle } from './Gripper'
-import { useMic } from './use-mic'
-import { EASE } from './motion'
-import './composer.css'
+import { CAPABILITIES, SCRIPT, asYours, heard, looksLikeWords, match, type Capability } from '../../composer/capabilities'
+import { Gripper, type GripperHandle } from '../../composer/Gripper'
+import { useMic } from '../../composer/use-mic'
+import { Ear } from '../../composer/Ear'
+import { EASE } from '../../composer/motion'
+import '../../composer/composer.css'
 
 const MAX_LINES = 5
 const EMPTY_HELP_DELAY = 220 // the gap is the message
@@ -18,16 +19,6 @@ const VOICE_SCRIPT = [{ type: 'When a page is saved, summarize it for #growers',
 const Folder = () => (
   <svg className="folder" viewBox="0 0 24 20" width="24" height="20" aria-hidden>
     <path d="M1.5 3.5h7l2 2.5h12v12h-21z" />
-  </svg>
-)
-
-// A tell, not a control: the field looks like a listener while it is one. It appears on the press and
-// goes with the listening; the sentence beside it carries the meaning, so it is hidden from readers.
-const Ear = ({ live }: { live: boolean }) => (
-  <svg className={`ear${live ? ' ear--live' : ''}`} viewBox="0 0 24 24" width="26" height="26" aria-hidden>
-    <rect x="9" y="3" width="6" height="11" rx="3" />
-    <path d="M6 11a6 6 0 0 0 12 0" />
-    <path d="M12 17v4" />
   </svg>
 )
 
