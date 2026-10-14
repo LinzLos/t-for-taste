@@ -1,5 +1,6 @@
 // A quick check of the chip rules without a browser. `npx tsx scripts/check-rules.ts`
-import { CAPABILITIES, match, asYours, looksLikeWords } from '../src/composer/capabilities'
+import { CAPABILITIES, match, matchSpoken, asYours, looksLikeWords } from '../src/composer/capabilities'
+import { PHRASES } from '../src/composer/phrases'
 
 const rows: [string, number, number][] = [
   ['every connected capability is offered', match('').length, CAPABILITIES.length],
@@ -17,6 +18,17 @@ for (const [name, got, want] of rows) {
   const ok = got === want
   if (!ok) bad++
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}: ${got}${ok ? '' : ` (want ${want})`}`)
+}
+
+// Spoken matching, against the list the browser harness fires too. Whole sentences, said the way a
+// person says them: what matters is which one it puts FIRST, because that is the one Enter takes.
+console.log('\nspoken:')
+for (const p of PHRASES) {
+  const got = matchSpoken(p.say)[0]?.id ?? null
+  const ok = got === p.want
+  if (!ok) bad++
+  const said = JSON.stringify(p.say).padEnd(32)
+  console.log(`${ok ? 'ok  ' : 'FAIL'}  ${said} → ${got ?? 'nothing'}${ok ? '' : ` (want ${p.want ?? 'nothing'})`}${p.note && ok ? `  — ${p.note}` : ''}`)
 }
 console.log('yours:', JSON.stringify(asYours('Curate it to my taste')))
 process.exit(bad ? 1 : 0)

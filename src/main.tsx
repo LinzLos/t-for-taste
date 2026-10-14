@@ -30,6 +30,15 @@ import '@fontsource/fredoka/700.css'
 import '@fontsource/monofett/400.css'
 import './chassis/chassis.css'
 
+// The fake microphone, for building the voice episodes without talking to the screen. Behind a flag
+// AND behind import.meta.env.DEV, which Vite folds to false in a production build and drops the
+// import with it — a switch that makes the microphone appear to work must never reach the live site.
+// The router keeps the query in the hash, so that is where the flag is.
+if (import.meta.env.DEV && /[?&]fake\b/.test(location.hash + location.search)) {
+  const { installFakeVoice } = await import('./composer/fake-voice')
+  installFakeVoice()
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
