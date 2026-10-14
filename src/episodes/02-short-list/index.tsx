@@ -88,13 +88,19 @@ export default function ShortList() {
   // whole of what this episode has to show.
   const said = typeMode ? query : speech.heard
   const taken = useMemo(() => new Set(tokens.map(t => t.id)), [tokens])
-  const found = useMemo(
-    () => (typeMode ? match(query, learned) : matchSpoken(speech.heard, learned)),
-    [typeMode, query, speech.heard, learned],
-  )
-  const offer = useMemo(() => found.filter(c => !taken.has(c.id)), [found, taken])
+  // Before you have said anything the row holds everything connected, because the whole promise is
+  // that you can see what it can reach. Narrowing is what speaking does to that list; an empty row
+  // at rest would say the opposite of the caption.
+  const found = useMemo(() => {
+    if (typeMode) return match(query, learned)
+    return speech.heard.trim() ? matchSpoken(speech.heard, learned) : match('', learned)
+  }, [typeMode, query, speech.heard, learned])
+  // Taken chips stay in the row, dimmed and disabled. They used to be filtered out, which gave
+  // absence two meanings — "you already took it" and "nothing connected does that". It means one.
+  const offer = found
+  const top = useMemo(() => found.find(c => !taken.has(c.id)), [found, taken])
   // Nothing matched, and you have said enough for that to mean something rather than just be early.
-  const nothing = said.trim().length > 2 && offer.length === 0
+  const nothing = said.trim().length > 2 && !top
 
   const take = useCallback((c: Capability) => {
     setTokens(t => [...t, c])
@@ -191,7 +197,7 @@ export default function ShortList() {
                   onChange={e => { setQuery(e.target.value); setNote(null) }}
                   onKeyDown={e => {
                     if (e.key === 'Backspace' && !query && tokens.length) setTokens(t => t.slice(0, -1))
-                    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (offer[0]) take(offer[0]); else askAnyway() }
+                    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (top) take(top); else askAnyway() }
                   }} />
               </div>
             ) : (
@@ -229,7 +235,8 @@ export default function ShortList() {
                 <AnimatePresence mode="popLayout" initial={false}>
                   {offer.map((c, i) => (
                     <motion.button key={c.id} type="button" layout={!reduced}
-                      className={`chip chip--${c.kind}${i === 0 && said.trim() ? ' chip--top' : ''}`}
+                      className={`chip chip--${c.kind}${taken.has(c.id) ? ' chip--taken' : ''}${c.id === top?.id && said.trim() ? ' chip--top' : ''}`}
+                      disabled={taken.has(c.id)}
                       initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
                       exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, transition: { duration: 0.1, ease: [0.32, 0, 0.67, 0] } }}
                       transition={reduced ? { duration: 0 } : { duration: 0.18, delay: i * 0.012, ease: EASE }}

@@ -124,9 +124,12 @@ html[data-reduced='true'] .composer { animation: none; }
 
 /* the chips: what is connected, filtered by what you type. Colour means state, never kind. */
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px; min-height: 52px; align-content: flex-start; }
-.chip { font-size: 20px; line-height: 1; padding: 12px 16px; border: 2px solid transparent; border-radius: 999px; color: var(--ink); white-space: nowrap; transition: background 140ms ease-out, border-color 140ms ease-out; }
+/* available, and condition, which her component set draws identically: the same outline, the same
+   words. A condition is just another thing it can do. */
+.chip { font-size: 20px; line-height: 1; padding: 12px 16px; border: 2px solid var(--line-strong); border-radius: 999px; color: var(--ink); white-space: nowrap; transition: background 140ms ease-out, border-color 140ms ease-out, opacity 140ms ease-out; }
 .chip:hover { background: var(--field); }
-.chip--taken { opacity: .38; }
+/* taken, at .38 — which lands on the border and text her frame shows, to the byte */
+.chip--taken { opacity: .38; cursor: default; }
 .chip--top { border-color: var(--ink); background: var(--field); }
 .chip--offer { border-color: var(--active); color: var(--active); }
 .chip--yours { color: var(--active); border-color: var(--active); } /* a request: outlined, per the state table */

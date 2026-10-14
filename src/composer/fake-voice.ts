@@ -115,9 +115,20 @@ export function installFakeVoice() {
   // the exact dishonesty the episode is about.
   document.documentElement.dataset.fake = 'microphone'
   const style = document.createElement('style')
-  style.textContent = 'html[data-fake] body::after{content:"faking the microphone";position:fixed;z-index:99;'
-    + 'left:0;bottom:0;padding:5px 10px;font:700 12px/1 var(--mono);letter-spacing:.06em;'
-    + 'color:var(--paper);background:var(--pink)}'
+  style.textContent = `
+    html[data-fake] body::after{content:"faking the microphone";position:fixed;z-index:99;left:0;bottom:0;
+      padding:5px 10px;font:700 12px/1 var(--mono);letter-spacing:.06em;color:var(--paper);background:var(--pink)}
+    .mouth{position:fixed;z-index:99;right:14px;bottom:14px;width:320px;max-height:70vh;overflow:auto;
+      display:flex;flex-direction:column;gap:8px;padding:12px;border:2px solid var(--ink);
+      background:var(--paper);font:13px/1.4 var(--mono);color:var(--ink)}
+    .mouth h4{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+    .mouth input{font:inherit;padding:7px 9px;border:2px solid var(--ink);background:var(--paper);color:var(--ink)}
+    .mouth button{font:inherit;text-align:left;padding:5px 8px;border:1px solid var(--ink);
+      background:none;color:var(--ink);cursor:pointer}
+    .mouth button:hover{background:var(--ink);color:var(--paper)}
+    .mouth .wants{opacity:.5}
+    .mouth .row{display:flex;gap:6px}
+    .mouth .row button{flex:1;text-align:center}`
   document.head.appendChild(style)
 
   const emit = (final: string, interim: string) => {
@@ -180,6 +191,34 @@ export function installFakeVoice() {
     },
   }
 
+  // A mouth you can use without a console. Typing in it IS speaking: every keystroke arrives as
+  // words it is still deciding on, so the list narrows as you go, and Enter commits the sentence the
+  // way the recogniser commits one. Say a sample line, or deviate and say your own.
+  const mouth = document.createElement('div')
+  mouth.className = 'mouth'
+  const h = document.createElement('h4'); h.textContent = 'say something'
+  const input = document.createElement('input')
+  input.placeholder = 'type to speak, Enter to commit'
+  input.oninput = () => { try { harness.saying(input.value) } catch { /* not listening yet */ } }
+  input.onkeydown = e => {
+    if (e.key !== 'Enter') return
+    e.preventDefault()
+    try { harness.said(input.value); input.value = '' } catch { /* not listening yet */ }
+  }
+  const row = document.createElement('div'); row.className = 'row'
+  for (const [label, fn] of [['press grip', () => void harness.press()], ['demo', () => void harness.demo()]] as const) {
+    const b = document.createElement('button'); b.textContent = label; b.onclick = fn; row.appendChild(b)
+  }
+  mouth.append(h, input, row)
+  for (const p of PHRASES) {
+    if (!p.say) continue
+    const b = document.createElement('button')
+    b.innerHTML = `${p.say} <span class="wants">→ ${p.want ?? 'nothing'}</span>`
+    b.onclick = () => { try { harness.said(p.say) } catch { void harness.press().then(() => harness.said(p.say)) } }
+    mouth.appendChild(b)
+  }
+  document.body.appendChild(mouth)
+
   window.t4t = harness
-  console.info('[t for taste] fake microphone installed. t4t.press() · said() · pick() · look() · demo()')
+  console.info('[t for taste] fake microphone installed. Use the panel, or t4t.press() · say() · pick() · look() · demo()')
 }
