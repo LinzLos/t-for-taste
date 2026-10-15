@@ -5,7 +5,7 @@ import { PHRASES } from '../src/composer/phrases'
 const rows: [string, number, number][] = [
   ['every connected capability is offered', match('').length, CAPABILITIES.length],
   ['match "summ"', match('summ').length, 1],
-  ['match "slack"', match('slack').length, 1],
+  ['match "team"', match('team').length, 2],
   ['match "curate"', match('curate').length, 0],
   ['words: "jhnkjnlklknk" is not a request', looksLikeWords('jhnkjnlklknk') ? 1 : 0, 0],
   ['words: "summarize it for #growers" is', looksLikeWords('summarize it for #growers') ? 1 : 0, 1],

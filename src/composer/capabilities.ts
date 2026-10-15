@@ -2,19 +2,35 @@
 // 'yours' is a phrase the user typed that nothing connected can do. It is a request, not a
 // capability, and it never pretends otherwise.
 // `heard` is a request made by voice in a build that does not transcribe: it holds no words and says so.
-export interface Capability { id: string; label: string; kind: 'when' | 'then' | 'only' | 'yours' | 'heard' }
+export interface Capability {
+  id: string
+  label: string
+  kind: 'when' | 'then' | 'only' | 'yours' | 'heard'
+  /** The words this thing answers to. Authored, never inferred — the system declares its own
+   *  vocabulary instead of guessing at yours, and you can read the whole of it. */
+  says?: string[]
+}
 export const heard = (n: number): Capability => ({ id: `heard-${n}`, label: 'your request', kind: 'heard' })
 
 export const CAPABILITIES: Capability[] = [
-  { id: 'page-saved', label: 'When a page is saved', kind: 'when' },
-  { id: 'slack-post', label: 'When someone posts in #growers', kind: 'when' },
-  { id: 'weekday-9', label: 'Every weekday at 9am', kind: 'when' },
-  { id: 'summarize', label: 'Summarize it', kind: 'then' },
-  { id: 'translate', label: 'Translate it', kind: 'then' },
-  { id: 'post-slack', label: 'Post to Slack', kind: 'then' },
-  { id: 'email', label: 'Send an email', kind: 'then' },
-  { id: 'add-page', label: 'Add to a Lotion page', kind: 'then' },
-  { id: 'mentions', label: 'Only if it mentions pricing', kind: 'only' },
+  { id: 'price-moved', label: 'When a price changes in the sheet', kind: 'when',
+    says: ['price', 'prices', 'changes', 'changed', 'moves', 'moved', 'sheet', 'spreadsheet'] },
+  { id: 'team-post', label: 'When someone posts in the team channel', kind: 'when',
+    says: ['posts', 'posted', 'someone', 'message', 'mentions'] },
+  { id: 'weekday-9', label: 'Every weekday at 9am', kind: 'when',
+    says: ['every', 'weekday', 'weekdays', 'morning', 'mornings', '9am', 'nine', 'daily'] },
+  { id: 'summarize', label: 'Summarize what changed', kind: 'then',
+    says: ['summarize', 'summarise', 'summary', 'recap', 'what changed'] },
+  { id: 'translate', label: 'Translate it', kind: 'then',
+    says: ['translate', 'translation', 'translated'] },
+  { id: 'tell-team', label: 'Post to the team channel', kind: 'then',
+    says: ['post', 'tell', 'notify', 'share', 'announce', 'team', 'channel', 'slack'] },
+  { id: 'email', label: 'Send an email', kind: 'then',
+    says: ['email', 'mail', 'inbox'] },
+  { id: 'add-row', label: 'Add a row to the sheet', kind: 'then',
+    says: ['add', 'row', 'record', 'log', 'sheet', 'spreadsheet'] },
+  { id: 'over-ten', label: 'Only if it moves more than ten percent', kind: 'only',
+    says: ['more than', 'percent', 'ten percent', 'threshold', 'big move'] },
 ]
 
 // Substring, not fuzzy. Fuzzy is unpredictable on camera.
@@ -28,7 +44,7 @@ export const match = (q: string, extra: Capability[] = []) => {
 // The scripted run, for recording and for the transport's play button.
 // The last line is the punchline: the one thing it cannot do is the thing the series is named after.
 export const SCRIPT = [
-  { type: 'when a page', pick: 'page-saved' },
+  { type: 'when a price', pick: 'price-moved' },
   { type: 'summ', pick: 'summarize' },
   { type: 'curate it to my taste', pick: null },
 ] as const
@@ -54,26 +70,29 @@ export const looksLikeWords = (raw: string) => {
 }
 
 // Typing and speaking need different matching. Typing gives fragments, so a substring on the label is
-// right. Speaking gives whole sentences — "when a page is saved, summarize it for growers" — and a
-// substring finds nothing in that. So this looks the other way round: which of a capability's own
-// words did you actually say?
+// right. Speaking gives whole sentences — "when a price changes, tell the team" — and a substring
+// finds nothing in that.
 //
-// The rule, in one sentence: half the words in its name, and at least one. A short name has to land
-// almost whole; a long one can lose a word to a misheard syllable and still be the thing you meant.
-// Deliberately not fuzzy — a score nobody can predict is a system guessing at you on camera.
-const FILLER = new Set(['a', 'an', 'the', 'it', 'to', 'of', 'and', 'is', 'be', 'that'])
-const words = (s: string) => (s.toLowerCase().match(/[a-z#@][\w#@]*/g) ?? []).filter(w => !FILLER.has(w))
+// The rule, with no arithmetic in it: **you said one of its words, and the more of them you said, the
+// higher it sits.** The words are authored per capability, so the vocabulary is a decision someone
+// made and can show you, not a threshold nobody can predict.
+//
+// The scoring version this replaced counted any word equally and asked for half the label. It gave
+// confident wrong answers — "send it to the team channel" offered Send an email, because "send" was
+// half of a two-word name, and "only if it moves ten percent" offered a pricing filter because
+// "only" and "if" did the matching.
+//
+// Known and deliberately unhandled: negation. "Don't post to slack" still offers posting to Slack.
+// Nothing runs from this list, you pick from it, so a wrong offer costs a glance.
+const said = (text: string, word: string) =>
+  new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text)
 
-export const matchSpoken = (said: string, extra: Capability[] = []): Capability[] => {
-  const heard = new Set(words(said))
-  if (!heard.size) return []
+export const matchSpoken = (heard: string, extra: Capability[] = []): Capability[] => {
+  const t = heard.trim()
+  if (!t) return []
   return [...CAPABILITIES, ...extra]
-    .map(c => {
-      const own = words(c.label)
-      const hit = own.filter(w => heard.has(w)).length
-      return { c, hit, score: own.length ? hit / own.length : 0 }
-    })
-    .filter(m => m.hit >= 1 && m.score >= 0.5)
-    .sort((a, b) => b.score - a.score || b.hit - a.hit)
+    .map(c => ({ c, hits: (c.says ?? [c.label]).filter(w => said(t, w)).length }))
+    .filter(m => m.hits > 0)
+    .sort((a, b) => b.hits - a.hits)
     .map(m => m.c)
 }

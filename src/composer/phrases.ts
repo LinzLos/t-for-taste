@@ -16,19 +16,19 @@ export interface Phrase {
 
 export const PHRASES: Phrase[] = [
   // One per capability, said the way a person says it rather than the way the label reads.
-  { say: 'when a page is saved', want: 'page-saved' },
-  { say: 'when someone posts in growers', want: 'slack-post' },
-  { say: 'every weekday at 9am', want: 'weekday-9' },
-  { say: 'summarize it for growers', want: 'summarize', note: 'extra words it does not know; the ones it does are enough' },
+  { say: 'when a price changes in the sheet', want: 'price-moved' },
+  { say: 'when someone posts in the team channel', want: 'team-post' },
+  { say: 'every weekday at nine', want: 'weekday-9', note: 'spoken "nine", written "9am"' },
+  { say: 'summarize what changed', want: 'summarize' },
   { say: 'translate it', want: 'translate' },
-  { say: 'post it to slack', want: 'post-slack', note: 'word order differs from the label' },
-  { say: 'send an email to marike', want: 'email' },
-  { say: 'add it to a lotion page', want: 'add-page' },
-  { say: 'only if it mentions pricing', want: 'mentions' },
+  { say: 'tell the team', want: 'tell-team', note: 'the word people use, not the word on the label' },
+  { say: 'let the team know', want: 'tell-team' },
+  { say: 'send an email', want: 'email' },
+  { say: 'add a row to the sheet', want: 'add-row' },
+  { say: 'only if it moves more than ten percent', want: 'over-ten' },
 
-  // Half the name is enough, one word is not: the two sides of the rule.
-  { say: 'email the team', want: 'email', note: 'one of two words — exactly at the threshold' },
-  { say: 'page me', want: null, note: 'one word of four — below it, so nothing is offered' },
+  // The ones the old scoring rule got confidently wrong.
+  { say: 'send it to the team channel', want: 'tell-team', note: 'used to offer Send an email' },
 
   // The punchline, and the things that should stay silent.
   { say: 'curate it to my taste', want: null, note: 'the series name: the one thing it cannot do' },
