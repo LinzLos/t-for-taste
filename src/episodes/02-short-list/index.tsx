@@ -42,22 +42,23 @@ export default function ShortList() {
   }, [mic, speech])
 
   // Closing is the one move that throws something away, so it asks first when there is something.
-  const close = useCallback(() => {
+  // It is not on the grip: the grip only ever listens, and a control that sometimes destroys your
+  // work is not the same control as the one you tap to think.
+  const leave = useCallback(() => {
     if (leaving) { shut(); return } // asked once already: the second press is the answer
-    if (listening) { mic.stop(); speech.stop(); setLeaving(true); return }
-    if (tokens.length || query.trim() || speech.heard) { setLeaving(true); return }
+    if (tokens.length || query.trim() || speech.heard) { mic.stop(); speech.stop(); setLeaving(true); return }
     shut()
-  }, [leaving, listening, mic, speech, tokens.length, query, shut])
+  }, [leaving, mic, speech, tokens.length, query, shut])
 
-  const keepGoing = useCallback(() => {
-    setLeaving(false)
-    if (speech.supported) { mic.dismiss(); speech.dismiss(); void mic.start(); speech.start() }
-    else field.current?.focus()
-  }, [mic, speech])
+  // Cancelling the question puts you back exactly where you were — stopped, with your steps. It does
+  // not start listening again, because starting is the grip's job and nothing else's.
+  const keepGoing = useCallback(() => setLeaving(false), [])
 
-  // One press opens it already listening — the mic is started inside the click, which is what iOS
-  // needs. With no recogniser in this browser there is nothing to listen for, so it opens to the
-  // keyboard instead of miming a feature that is not there.
+  // The grip has one meaning and keeps it: listening on, listening off, as many times as you like.
+  // Pausing in the middle of building is thinking, not leaving, so it asks nothing. The first press
+  // opens the composer already listening — the mic starts inside the click, which is what iOS needs.
+  // With no recogniser in this browser there is nothing to listen for, so it opens to the keyboard
+  // instead of miming a feature that is not there.
   const press = useCallback(() => {
     if (!open) {
       setOpen(true)
@@ -65,8 +66,11 @@ export default function ShortList() {
       else setTimeout(() => field.current?.focus(), 0)
       return
     }
-    close()
-  }, [open, close, mic, speech])
+    if (leaving) return // the question owns the screen; answer it with its own words
+    if (listening) { mic.stop(); speech.stop(); return }
+    if (speech.supported) { mic.dismiss(); speech.dismiss(); void mic.start(); speech.start() }
+    else field.current?.focus()
+  }, [open, leaving, listening, mic, speech])
 
   type Phase = 'closed' | 'rest' | 'typing' | 'pending' | 'listening' | 'stopped' | 'denied' | 'unsupported' | 'error' | 'leaving'
   const phase: Phase = !open ? 'closed'
@@ -144,7 +148,7 @@ export default function ShortList() {
     : phase === 'error' ? 'The words stopped arriving. Press the grip to try again, or type.'
     : tokens.length ? 'and then…' : 'Describe your workflow'
 
-  const gripLabel = !open ? 'open the composer and listen' : listening ? 'stop listening' : 'close the composer'
+  const gripLabel = !open ? 'open the composer and listen' : listening ? 'stop listening' : 'listen again'
   const gripMode = phase === 'listening' ? 'listening' : phase === 'pending' ? 'pending' : phase === 'typing' ? 'typing' : open ? 'open' : 'rest'
   const edge = phase === 'denied' || phase === 'unsupported' || phase === 'error' ? ' field--denied'
     : phase === 'typing' || phase === 'pending' || phase === 'listening' ? ' field--on' : ''
@@ -152,7 +156,7 @@ export default function ShortList() {
 
   return (
     <div className="session"
-      onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); if (listening) { mic.stop(); speech.stop() } else if (open) close() } }}>
+      onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); if (listening) { mic.stop(); speech.stop() } else if (open) leave() } }}>
       <header className="bar">
         <span className="brand">
           <span className="agent">The Short List</span>
@@ -213,12 +217,18 @@ export default function ShortList() {
               </>
             )}
 
-            {phase === 'leaving' && (
+            {phase === 'leaving' ? (
               <span className="answers">
                 <button type="button" className="answer answer--keep" onMouseDown={e => e.preventDefault()} onClick={keepGoing}>keep going</button>
                 <button type="button" className="answer" onMouseDown={e => e.preventDefault()} onClick={shut}>close</button>
               </span>
-            )}
+            ) : open && !listening && phase !== 'pending' ? (
+              // Only in the pause. Nothing competes with your own words while you are still saying them,
+              // and leaving is a thing that occurs to you between thoughts, not mid-sentence.
+              <span className="answers">
+                <button type="button" className="answer" onMouseDown={e => e.preventDefault()} onClick={leave}>close</button>
+              </span>
+            ) : null}
           </div>
 
           {/* The promise T no. 1 made was that nothing was written down. This one writes it down, so it
