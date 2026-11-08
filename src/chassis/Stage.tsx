@@ -35,8 +35,11 @@ export function Stage({ children, record, size = STAGE, fluidMin = 1000, height 
   if (fluid) {
     return (
       <div className="stage-host stage-host--fluid" ref={host} style={height ? ({ '--ep-h': `${height}px` } as CSSProperties) : undefined}>
-        {/* the aspect only bites when the host has no fixed height (phones): the box keeps the social frame's shape */}
-        <div className="stage-box stage-box--fluid" style={{ aspectRatio: `${size.w} / ${size.h}` }}>
+        {/* The shape is carried as a custom property, not applied here. On a desktop the height comes
+            from the episode's own --ep-h; an aspect ratio set inline won that fight and sized the box
+            off its width instead, making a canvas far taller than the work inside it. Only the phone
+            rule, where the host has no fixed height, turns --stage-ar back into an aspect-ratio. */}
+        <div className="stage-box stage-box--fluid" style={{ '--stage-ar': `${size.w} / ${size.h}` } as CSSProperties}>
           <div className="stage stage--fluid">{children}</div>
         </div>
       </div>

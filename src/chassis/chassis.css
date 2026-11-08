@@ -185,11 +185,17 @@ html[data-reduced="true"] .frame-bar, html[data-reduced="true"] .frame-bar .back
 
 .stage-host { position: relative; display: grid; place-items: center; padding: 24px; height: calc(100vh - 56px); min-height: 520px; box-sizing: border-box; min-width: 0; overflow: hidden; }
 /* fluid: the stage fills the host; the episode lays itself out */
-/* the page is read, not filmed: the stage is as tall as the episode asks, capped so the caption below
-   is always clipped into view — that cut edge is the cue that there is more, no arrow needed */
-.stage-host.stage-host--fluid { padding: 16px; height: min(var(--ep-h, 620px), 62vh); min-height: 300px; }
-.stage-box--fluid { width: 100%; height: 100%; }
+/* the page is read, not filmed: the stage is as tall as the episode ASKS — var(--ep-h) — and the
+   caption below stays clipped into view, which is the cue that there is more, no arrow needed.
+   It used to take its height from the recording crop's aspect ratio instead, computed off its own
+   width: a 1408px canvas inside a 558px window, about 1000px of it empty below the work and the
+   rest cut off with no way to reach it. The crop is for ?record; a page that is read is not filmed. */
+.stage-host.stage-host--fluid { padding: 16px; height: var(--ep-h, 620px); max-height: calc(100vh - 150px); min-height: 300px; }
+.stage-box--fluid { width: 100%; height: 100%; aspect-ratio: auto; }
 .stage--fluid { position: relative; width: 100%; height: 100%; transform: none; }
+/* and when the cap does bite — a short laptop — the work scrolls instead of being clipped away.
+   Specificity 0,2,0 so it outranks .stage's own overflow: hidden, which the scaled path still needs. */
+.stage.stage--fluid { overflow: auto; }
 .stage-box { position: relative; box-shadow: 0 0 0 2px var(--rule); }
 .stage { position: absolute; top: 0; left: 0; transform-origin: top left; overflow: hidden; background: #fff; }
 .frame--record { grid-template-rows: 1fr; }
@@ -203,22 +209,23 @@ html[data-reduced="true"] .frame-bar, html[data-reduced="true"] .frame-bar .back
 /* no colours: one column, a reading measure */
 .caption--plain { grid-template-columns: minmax(0, 72ch); }
 /* the copy on the left, the colours on the right — her layout. The circles are small so nine of them
-   plus their headings fit beside four lines of copy. The list scrolls in its own well rather than
-   stretching the page: the caption stays one screen, and the cut-off row is the cue that there is more.
-   `overscroll-behavior` keeps the page still when the well reaches its end. */
-.palette { display: flex; flex-direction: column; gap: 26px; font-family: var(--mono);
-  max-height: 340px; overflow-y: auto; overscroll-behavior: contain; padding-right: 14px;
-  /* the last row fades rather than being sliced: a soft bottom edge reads as "more below" */
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent);
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 34px), transparent); }
-/* no rule down the side: the column's own heading and its faded bottom edge already say it is a well */
-.palette::-webkit-scrollbar { width: 8px; }
-.palette::-webkit-scrollbar-thumb { background: var(--ink-muted); border-radius: 0; }
-.palette::-webkit-scrollbar-track { background: none; }
-.palette { scrollbar-width: thin; scrollbar-color: var(--ink-muted) transparent; }
-/* the group headings stay put while their colours scroll past */
-.palette h3 { position: sticky; top: 0; background: var(--paper); padding-bottom: 6px; z-index: 1; }
+   plus their headings fit beside four lines of copy.
+   This used to be a 340px well holding 900px of swatches, scrolling inside itself. That put a second
+   scroll region on a page that already had one, directly under a demo you could not scroll at all,
+   and the wheel went to the colour reference instead of the work. It is shut by default now: the
+   colours are a reference you go and look up, never something to read past on the way down. */
+.palette { display: flex; flex-direction: column; gap: 26px; font-family: var(--mono); padding-top: 4px; }
 .palette section { margin: 0; }
+.palette-well { margin: 0 0 18px; }
+/* the summary stands in for the h2 that used to be here, so the two column heads still match */
+.palette-well > summary { margin: 0; padding-bottom: 9px; border-bottom: 2px solid var(--rule);
+  font-family: var(--mono); font-size: 15px; font-weight: 700; line-height: 1; cursor: pointer;
+  list-style: none; display: flex; align-items: baseline; gap: 8px; }
+.palette-well > summary::-webkit-details-marker { display: none; }
+/* the only moving part is the sign, so the head does not jump when it opens */
+.palette-well > summary::after { content: 'show'; font-weight: 400; color: var(--ink-muted); }
+.palette-well[open] > summary::after { content: 'hide'; }
+.palette-well > summary:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
 /* the group is a quiet label under the column's own heading, not a rival to it. No small caps:
    the size and the grey do the ranking, and mono all-caps reads as shouting. */
 .palette h3 { margin: 0 0 10px; font-size: 13px; font-weight: 700; color: var(--ink-muted); }
@@ -268,7 +275,7 @@ html[data-reduced="true"] .frame-bar, html[data-reduced="true"] .frame-bar .back
   .frame-bar .back { font-size: 18px; }
   .stage-host { padding: 12px; height: auto; min-height: 0; }
   .stage-host.stage-host--fluid { height: auto; min-height: 0; }
-  .stage-box--fluid { height: auto; } /* aspect-ratio from the episode's frame takes over */
+  .stage-box--fluid { height: auto; aspect-ratio: var(--stage-ar); } /* here the episode's frame shape takes over */
   .transport { padding: 8px 14px; gap: 10px; font-size: 13px; }
   /* the three do not fit on one line here, and letting the year wrap on its own left it stranded at
      the right of an empty row. The mark and the year bookend the first line, the sign-off takes the

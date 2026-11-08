@@ -17,24 +17,28 @@ export function Caption({ meta }: { meta: EpisodeMeta }) {
       </div>
       {meta.palette && meta.palette.length > 0 && (
         <div className="caption-col">
-          <h2>The palette</h2>
-          <div className="palette">
-          {meta.palette.map(g => (
-            <section key={g.group}>
-              <h3>{g.group}</h3>
-              <ul>
-                {g.items.map(c => (
-                  <li key={c.hex}>
-                    <i style={{ background: c.hex }} aria-hidden />
-                    <span className="job">{c.job}</span>
-                    <span className="hex">{c.hex}</span>
-                    {c.use && <span className="use">{c.use}</span>}
-                  </li>
-                ))}
-              </ul>
-            </section>
+          {/* Shut until asked for. The colours are a lookup, not part of the read — open on the page
+              they outweighed the demo above them and took the scroll with them. */}
+          <details className="palette-well">
+            <summary>The palette</summary>
+            <div className="palette">
+            {meta.palette.map(g => (
+              <section key={g.group}>
+                <h3>{g.group}</h3>
+                <ul>
+                  {g.items.map(c => (
+                    <li key={c.hex}>
+                      <i style={{ background: c.hex }} aria-hidden />
+                      <span className="job">{c.job}</span>
+                      <span className="hex">{c.hex}</span>
+                      {c.use && <span className="use">{c.use}</span>}
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ))}
-          </div>
+            </div>
+          </details>
         </div>
       )}
     </aside>
