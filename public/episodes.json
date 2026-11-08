@@ -1,19 +1,15 @@
 {
   "series": "t for taste",
-  "generated": "2026-11-08T20:04:13.882Z",
+  "generated": "2026-11-08T20:11:34.056Z",
   "episodes": [
     {
-      "number": 1,
-      "slug": "live-session",
-      "title": "The Listen Grip",
-      "blurb": "A shape around starting a conversation.",
       "material": "an LED meter on a grip",
       "library": "motion",
       "caption": {
         "is": "A voice button that smiles and dances when you talk.",
         "does": "Press the grip and it listens through your mic, nothing else. The dots unroll into a sound meter, and only your voice moves it. Press again and it asks: go on, keep it, or close.",
         "why": "A thing you press, that answers only you when you need it. It can be put away and brought back.",
-        "not": "It doesn't write down what you say. That's a different build — t no. 2, The Short List, which does write it down and says where the words go. This one is only the press, and the listening."
+        "not": "It doesn't write down what you say. v2 does, and says where the words go. This one is only the press, and the listening."
       },
       "palette": [
         {
@@ -78,7 +74,6 @@
         }
       ],
       "values": [],
-      "embeddable": true,
       "published": "2026-09-10",
       "stage": {
         "w": 1080,
@@ -86,6 +81,14 @@
       },
       "fluidMin": 0,
       "height": 460,
+      "number": 1,
+      "slug": "listen-grip",
+      "title": "The Listen Grip",
+      "versionTitle": "Live Session",
+      "blurb": "A shape around starting a conversation.",
+      "embeddable": true,
+      "version": 1,
+      "versions": 1,
       "url": "https://t-for-taste.netlify.app/#/01",
       "poster": "https://t-for-taste.netlify.app/posters/01.png"
     }

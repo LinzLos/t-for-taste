@@ -2,21 +2,37 @@
 // Runs on `npm run manifest` and automatically before `npm run build`.
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { metas } from '../src/episodes/registry'
-import type { ManifestEntry } from '../src/episodes/types'
+import { latestLive, pad, type ManifestEntry } from '../src/episodes/types'
 
 // Netlify is the one live home; GitHub Pages was retired 2026-09-10.
 const SITE = process.env.SITE_URL ?? 'https://t-for-taste.netlify.app'
-const pad = (n: number) => String(n).padStart(2, '0')
 
+// One entry per EPISODE, flattened onto its newest live build. Drafts never appear, so a version in
+// progress cannot reach the portfolio card early. The entry keeps the shape it has always had —
+// `title` is still the episode's name, so the card goes on working with nothing changed over there.
 const entries: ManifestEntry[] = metas
-  .filter(m => m.status === 'live')
+  .flatMap(m => {
+    const v = latestLive(m)
+    if (!v) return []
+    const { status: _status, v: version, title: versionTitle, ...rest } = v
+    void _status
+    return [{
+      ...rest,
+      number: m.number,
+      slug: m.slug,
+      title: m.title,
+      versionTitle,
+      blurb: m.blurb,
+      embeddable: m.embeddable,
+      version,
+      versions: m.versions.filter(x => x.status === 'live').length,
+      url: `${SITE}/#/${pad(m.number)}`,
+      poster: `${SITE}/posters/${pad(m.number)}.png`,
+    }]
+  })
   .sort((a, b) => b.number - a.number)
-  .map(m => ({
-    ...Object.fromEntries(Object.entries(m).filter(([k]) => k !== 'status')) as Omit<typeof m, 'status'>,
-    url: `${SITE}/#/${pad(m.number)}`,
-    poster: `${SITE}/posters/${pad(m.number)}.png`,
-  }))
 
 mkdirSync('public', { recursive: true })
 writeFileSync('public/episodes.json', JSON.stringify({ series: 't for taste', generated: new Date().toISOString(), episodes: entries }, null, 2) + '\n')
-console.log(`episodes.json: ${entries.length} live of ${metas.length}`)
+const builds = metas.reduce((n, m) => n + m.versions.length, 0)
+console.log(`episodes.json: ${entries.length} live of ${metas.length} episodes, ${builds} builds`)

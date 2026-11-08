@@ -204,6 +204,29 @@ html[data-reduced="true"] .frame-bar, html[data-reduced="true"] .frame-bar .back
 
 .mark { position: absolute; left: 36px; bottom: 32px; font: 700 28px/1 var(--mono); letter-spacing: .02em; color: currentColor; mix-blend-mode: difference; color: #fff; pointer-events: none; }
 
+/* The versions of one problem, between the work and the words about it. Reads as a contents row,
+   not a toolbar: mono, ruled under, the current one carrying the pink the wordmark uses. A build
+   that supersedes the one before it would make this a list of dead links, so none of them do. */
+.versions { padding: 18px 20px 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px;
+  font-family: var(--mono); font-size: 14px; }
+.versions ol { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; list-style: none; margin: 0; padding: 0; }
+.versions a { display: inline-flex; align-items: baseline; gap: 7px; padding: 3px 0; color: var(--ink-muted);
+  text-decoration: none; border-bottom: 2px solid transparent; }
+.versions a:where(:hover) { color: var(--ink); }
+.versions a:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+.versions b { font-weight: 700; }
+/* the one you are on is stated, not merely highlighted: colour alone would be the only cue */
+.versions [aria-current="page"] { color: var(--ink); border-bottom-color: var(--pink); }
+.versions i { font-style: normal; font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+  padding: 2px 5px; border: 1px solid var(--ink-muted); color: var(--ink-muted); }
+/* what changed, in her words. The whole reason the versions sit together rather than replacing each other. */
+.versions-changed { margin: 0; flex: 1 1 24ch; color: var(--ink-muted); }
+.versions-changed span { font-weight: 700; color: var(--ink); margin-right: 1ch; }
+.versions-changed span::after { content: ':'; }
+/* the count beside an episode's name on the landing: the reason to open it */
+.episode-list .builds { font-style: normal; font-family: var(--mono); font-size: 12px; margin-left: 1.2ch;
+  padding: 2px 6px; border: 1px solid var(--rule); color: var(--ink-muted); white-space: nowrap; }
+
 /* no rule across the top: it sat tight under the stage. Each column head carries its own instead. */
 .caption { padding: 22px 20px 30px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 330px); gap: 56px; align-items: start; }
 /* no colours: one column, a reading measure */
@@ -284,6 +307,7 @@ html[data-reduced="true"] .frame-bar, html[data-reduced="true"] .frame-bar .back
   .foot .mark-home { grid-area: 1 / 1; }
   .foot .love { grid-area: 1 / 2; justify-self: end; margin-left: 0; }
   .foot .sign { grid-area: 2 / 1 / 3 / -1; }
+  .versions { padding: 14px 14px 0; gap: 6px 14px; font-size: 13px; }
   .caption { padding: 16px 14px; gap: 20px; }
   /* a 14ch gutter would leave the long answer a ribbon here, so the label takes its own line */
   .caption dl { grid-template-columns: 1fr; row-gap: 0; }

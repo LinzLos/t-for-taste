@@ -1,9 +1,9 @@
-import type { EpisodeMeta } from '../episodes/types'
+import type { Version } from '../episodes/types'
 
 // The reader's own questions, in the order they ask them: what it is, what it does, why, and what it
 // isn't. "Default" and "Change" described the machine's states, not the thing, and nobody asks either.
 // The colours sit beside it, grouped by what they are for.
-export function Caption({ meta }: { meta: EpisodeMeta }) {
+export function Caption({ version: meta }: { version: Version }) {
   return (
     <aside className={meta.palette?.length ? 'caption caption--split' : 'caption caption--plain'}>
       <div className="caption-col">

@@ -10,7 +10,7 @@
 // in a production build and drops the whole module. A flag that makes the microphone *appear* to
 // work has no business on a site whose entire claim is being honest about the microphone.
 //
-//   #/02?fake            then, in the console:
+//   #/01/v2?fake         then, in the console:
 //   await t4t.press()    open the composer and start listening
 //   t4t.saying('when a') words it is still deciding on
 //   t4t.said('when a page is saved')   words it has committed to

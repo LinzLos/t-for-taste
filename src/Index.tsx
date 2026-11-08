@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Link } from 'react-router-dom'
 import { motion } from 'motion/react'
 import { episodes } from './episodes'
+import { latestLive, pad } from './episodes/types'
 import { useReducedMotion } from './chassis/use-reduced-motion'
 import { Footer } from './chassis/Footer'
 
@@ -49,8 +50,6 @@ function RollingDot() {
   )
 }
 
-const pad = (n: number) => String(n).padStart(2, '0')
-
 export function Index() {
   const rows = episodes.slice().reverse()
   // ?display=<name> swaps the title face without touching the body, so the rolling dot can be judged
@@ -84,16 +83,22 @@ export function Index() {
       </div>
       <p className="lede">Playful React and TypeScript builds about how AI product should feel.</p>
       <ol className="episode-list">
-        {rows.map(({ meta }) => (
-          <li key={meta.slug} data-status={meta.status}>
-            {/* her row (Figma 239:338): the name, and one line on what it explores. Mono, ruled, nothing else. */}
-            <Link to={`/${pad(meta.number)}`}>
-              <span className="label">t no. {meta.number}</span>
-              <span className="name">{meta.title}</span>
-              <span className="blurb">{meta.blurb ?? meta.material}</span>
-            </Link>
-          </li>
-        ))}
+        {rows.map(meta => {
+          const live = latestLive(meta)
+          const builds = meta.versions.filter(v => v.status === 'live').length
+          return (
+            <li key={meta.slug} data-status={live ? 'live' : 'draft'}>
+              {/* her row (Figma 239:338): the name, and one line on what it explores. Mono, ruled, nothing else.
+                  The count is the only thing added: an episode with more than one build says so, because
+                  that is the reason to open it rather than read the blurb and move on. */}
+              <Link to={`/${pad(meta.number)}`}>
+                <span className="label">t no. {meta.number}</span>
+                <span className="name">{meta.title}{builds > 1 && <i className="builds">{builds} builds</i>}</span>
+                <span className="blurb">{meta.blurb ?? live?.material}</span>
+              </Link>
+            </li>
+          )
+        })}
       </ol>
       <Footer />
     </main>

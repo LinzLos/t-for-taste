@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion, useAnimate } from 'motion/react'
-import { useReducedMotion } from '../../chassis/use-reduced-motion'
-import { useRegisterBeats } from '../../chassis/use-beats'
-import { CAPABILITIES, SCRIPT, asYours, heard, looksLikeWords, match, type Capability } from '../../composer/capabilities'
-import { Gripper, type GripperHandle } from '../../composer/Gripper'
-import { useMic } from '../../composer/use-mic'
-import { Ear } from '../../composer/Ear'
-import { EASE } from '../../composer/motion'
-import '../../composer/composer.css'
+import { useReducedMotion } from '../../../chassis/use-reduced-motion'
+import { useRegisterBeats } from '../../../chassis/use-beats'
+import { CAPABILITIES, SCRIPT, asYours, heard, looksLikeWords, match, type Capability } from '../../../composer/capabilities'
+import { Gripper, type GripperHandle } from '../../../composer/Gripper'
+import { useMic } from '../../../composer/use-mic'
+import { Ear } from '../../../composer/Ear'
+import { EASE } from '../../../composer/motion'
+import '../../../composer/composer.css'
 
 const MAX_LINES = 5
 const EMPTY_HELP_DELAY = 220 // the gap is the message

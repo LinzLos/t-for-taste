@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import type { EpisodeMeta } from '../episodes/types'
+import { pad, type EpisodeMeta, type Version } from '../episodes/types'
 import { Stage } from './Stage'
 import { Caption } from './Caption'
 import { useReducedMotion } from './use-reduced-motion'
@@ -10,8 +10,33 @@ import { Footer } from './Footer'
 
 // Everything around an episode. `?record` strips it down to the bare stage
 // with the mark, which is what gets screen-captured for LinkedIn.
-export function Frame(props: { meta: EpisodeMeta; children: ReactNode }) {
+export interface FrameProps { meta: EpisodeMeta; version: Version; versions: Version[]; children: ReactNode }
+
+export function Frame(props: FrameProps) {
   return <BeatsProvider><FrameInner {...props} /></BeatsProvider>
+}
+
+// The versions of one problem, side by side. This is not navigation furniture — the series argues
+// that taste is a set of decisions, and a decision is only legible against the thing it replaced.
+// One version on its own has nothing to show, so the strip stays away until there are two.
+function Versions({ meta, version, versions }: Omit<FrameProps, 'children'>) {
+  if (versions.length < 2) return null
+  return (
+    <nav className="versions" aria-label={`versions of ${meta.title}`}>
+      <ol>
+        {versions.map(v => (
+          <li key={v.v}>
+            <Link to={`/${pad(meta.number)}/v${v.v}`} aria-current={v.v === version.v ? 'page' : undefined}>
+              <b>v{v.v}</b> <span>{v.title}</span>
+              {v.status === 'draft' && <i>draft</i>}
+            </Link>
+          </li>
+        ))}
+      </ol>
+      {/* v1 has no line here, and should not: there was nothing before it to change. */}
+      {version.changed && <p className="versions-changed"><span>what changed</span>{version.changed}</p>}
+    </nav>
+  )
 }
 
 // Under the stage, like a player: play and the beats. The motion toggle lives up in the header —
@@ -34,7 +59,7 @@ function Transport() {
   )
 }
 
-function FrameInner({ meta, children }: { meta: EpisodeMeta; children: ReactNode }) {
+function FrameInner({ meta, version, versions, children }: FrameProps) {
   const [params] = useSearchParams()
   const record = params.has('record')
   const { reduced, toggle } = useReducedMotion()
@@ -59,11 +84,12 @@ function FrameInner({ meta, children }: { meta: EpisodeMeta; children: ReactNode
           <button type="button" className="rm-toggle" aria-pressed={reduced} onClick={toggle}>motion {reduced ? 'off' : 'on'}</button>
         </header>
       )}
-      <Stage record={record} size={meta.stage} fluidMin={meta.fluidMin} height={meta.height}>
+      <Stage record={record} size={version.stage} fluidMin={version.fluidMin} height={version.height}>
         <Suspense fallback={null}>{children}</Suspense>
       </Stage>
       {!record && <Transport />}
-      {!record && <Caption meta={meta} />}
+      {!record && <Versions meta={meta} version={version} versions={versions} />}
+      {!record && <Caption version={version} />}
       {!record && <Footer />}
     </div>
   )
