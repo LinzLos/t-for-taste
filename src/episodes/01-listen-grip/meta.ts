@@ -66,7 +66,7 @@ export const meta: EpisodeMeta = {
       // ELI5, same rule as v1: nothing a person outside the tool has to look up.
       caption: {
         is: 'You say what you want, and it offers back only the things it can really do.',
-        does: 'Press the grip and talk. Your words appear as you say them, and the list underneath narrows to what matches. Pick one and it becomes a step. Ask for something it cannot do and it keeps the request, marked as yours, instead of pretending.',
+        does: 'Press the grip and talk. Your words appear as you say them, and the list underneath narrows to what matches. Pick one and it becomes a step. Ask for something it cannot do and it keeps the request, marked as yours, instead of pretending. Make the rule and your steps become one sentence on the page, switched off.',
         why: 'A system that guesses confidently is worse than one that shows its short list. You can see the whole of what it can reach, so what is missing is information too.',
         not: 'This one does write down what you say, unlike v1, and the field says where those words go. Nothing is saved anywhere yet, and nothing runs. Where a step gets sent, and who it reaches, is the next build.',
       },

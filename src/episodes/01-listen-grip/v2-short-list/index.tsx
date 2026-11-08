@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useReducedMotion } from '../../../chassis/use-reduced-motion'
 import { asYours, looksLikeWords, match, matchSpoken, type Capability } from '../../../composer/capabilities'
 import { Gripper, type GripperHandle } from '../../../composer/Gripper'
-import { Ear } from '../../../composer/Ear'
 import { useMic } from '../../../composer/use-mic'
 import { useSpeech } from '../../../composer/use-speech'
 import { EASE } from '../../../composer/motion'
@@ -11,6 +10,27 @@ import '../../../composer/composer.css'
 import './short-list.css'
 
 const MAX_LINES = 5
+
+// What you walk away with. Steps used to stack up and then the only things you could do were stop,
+// close, or keep going — every exit and no destination, which made the whole composer read as
+// decoration. One press turns them into this: a sentence, on the page, switched off.
+interface Rule { id: string; steps: Capability[] }
+
+// Their words in their order, joined the way a person would say them. The labels are already written
+// as sentence fragments, so the only work is the capital and the commas. We do not reorder: putting
+// the condition last because it reads better would be the machine editing what you said.
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
+const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+const sentence = (steps: Capability[]) => {
+  // The first word is capitalised rather than merely left alone: a request you typed arrives in
+  // whatever case you typed it, and a rule that opens in lower case reads like a fragment.
+  const parts = steps.map((c, i) => (i === 0 ? upper(c.label) : lower(c.label)))
+  if (parts.length < 2) return `${parts[0]}.`
+  // Two parts is a trigger and a thing to do, and it takes no conjunction: "Every weekday at 9am,
+  // and send an email" is not a sentence. Three or more get the serial "and" before the last.
+  if (parts.length === 2) return `${parts[0]}, ${parts[1]}.`
+  return `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}.`
+}
 
 // T no. 1 listened and threw the sound away. This one asks the browser for the words, which is a
 // different promise to the person speaking, so the field states where the audio goes for as long as
@@ -21,6 +41,7 @@ export default function ShortList() {
   const [open, setOpen] = useState(false) // the grip opens the composer; nothing else does
   const [tokens, setTokens] = useState<Capability[]>([])
   const [learned, setLearned] = useState<Capability[]>([]) // phrases committed as requests, offered back as hers
+  const [rules, setRules] = useState<Rule[]>([])
   const [query, setQuery] = useState('') // only used when the keyboard is the fallback
   const [note, setNote] = useState<string | null>(null)
   const [leaving, setLeaving] = useState(false)
@@ -125,6 +146,16 @@ export default function ShortList() {
 
   const drop = useCallback((i: number) => setTokens(t => t.filter((_, n) => n !== i)), [])
 
+  // The one move that is not an exit. It makes something and then gets out of the way: the composer
+  // closes, because you came here to build a rule and you have one. Nothing is armed — turning it on
+  // is the lever, and that is the next build, so the card says so in its own words rather than
+  // offering a switch that would lie.
+  const makeRule = useCallback(() => {
+    if (!tokens.length) return
+    setRules(rs => [...rs, { id: `r${rs.length + 1}-${tokens.map(t => t.id).join('-')}`, steps: tokens }])
+    shut()
+  }, [tokens, shut])
+
   // Growth: the box follows the text, never eased — an eased height makes typing feel laggy.
   const lineH = useRef(0)
   useEffect(() => {
@@ -155,7 +186,7 @@ export default function ShortList() {
   const spring = reduced ? { duration: 0 } : { type: 'spring' as const, stiffness: 520, damping: 34, mass: 0.7 }
 
   return (
-    <div className="session"
+    <div className="session session--flow"
       onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); if (listening) { mic.stop(); speech.stop() } else if (open) leave() } }}>
       <header className="bar">
         <span className="brand">
@@ -167,105 +198,148 @@ export default function ShortList() {
         </span>
       </header>
 
-      <button type="button" className="grip" ref={gripButton} aria-expanded={open} aria-label={gripLabel}
-        onMouseDown={e => e.preventDefault()} onClick={press}>
-        <Gripper ref={grip} mode={gripMode} denied={phase === 'denied' || phase === 'unsupported' || phase === 'error'} />
-      </button>
+      <div className="work">
+        <button type="button" className="grip" ref={gripButton} aria-expanded={open} aria-label={gripLabel}
+          onMouseDown={e => e.preventDefault()} onClick={press}>
+          <Gripper ref={grip} mode={gripMode} denied={phase === 'denied' || phase === 'unsupported' || phase === 'error'} />
+        </button>
 
-      {open && (
-        <div className="composer">
-          {/* What you have made so far, in both modes and from the first step. Voice used to show
-              nothing here until the second pick, so a step you had just chosen simply vanished.
-              Each one is removable: a step you cannot take back is a trapdoor. */}
-          {!!tokens.length && (
-            <div className="steps">
-              <AnimatePresence initial={false}>
-                {tokens.map((t, i) => (
-                  <motion.span key={t.id} layout={!reduced} className="step" transition={spring} exit={{ opacity: 0, scale: 0.92 }}>
-                    {i > 0 && <span className="step-arrow" aria-hidden>→</span>}
-                    <button type="button" className={`token token--${t.kind}`} aria-label={`remove ${t.label}`}
-                      onMouseDown={e => e.preventDefault()} onClick={() => drop(i)}>{t.label}</button>
-                  </motion.span>
-                ))}
-              </AnimatePresence>
-              {tokens.some(t => t.kind === 'yours') && <span className="built-warn">one step is not connected yet</span>}
+        <div className="work-col">
+          {open && (
+            <div className="composer">
+              {/* What you have made so far, in both modes and from the first step. Voice used to show
+                  nothing here until the second pick, so a step you had just chosen simply vanished.
+                  Each one is removable: a step you cannot take back is a trapdoor. */}
+              {!!tokens.length && (
+                <div className="steps">
+                  <AnimatePresence initial={false}>
+                    {tokens.map((t, i) => (
+                      <motion.span key={t.id} layout={!reduced} className="step" transition={spring} exit={{ opacity: 0, scale: 0.92 }}>
+                        {i > 0 && <span className="step-arrow" aria-hidden>→</span>}
+                        <button type="button" className={`token token--${t.kind}`} aria-label={`remove ${t.label}`}
+                          onMouseDown={e => e.preventDefault()} onClick={() => drop(i)}>{t.label}</button>
+                      </motion.span>
+                    ))}
+                  </AnimatePresence>
+                  {tokens.some(t => t.kind === 'yours') && <span className="built-warn">one step is not connected yet</span>}
+                </div>
+              )}
+
+              <div className={`field${edge}`}>
+                {typeMode ? (
+                  <div className="field-inner">
+                    <span className="sr-only" role="status" aria-live="polite">{line}</span>
+                    <textarea ref={field} className="input" rows={1} value={query} placeholder={line}
+                      onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
+                      onChange={e => { setQuery(e.target.value); setNote(null) }}
+                      onKeyDown={e => {
+                        if (e.key === 'Backspace' && !query && tokens.length) setTokens(t => t.slice(0, -1))
+                        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (top) take(top); else askAnyway() }
+                      }} />
+                  </div>
+                ) : (
+                  <>
+                    {/* What it has committed to reads as words; what it is still deciding stays faint, so you
+                        can watch it change its mind without the page shifting when it settles. */}
+                    <p className="input voice-line" role="status" aria-live="polite">
+                      {speech.final && <span className="heard-final">{speech.final}</span>}
+                      {speech.interim && <span className="heard-interim">{speech.final ? ' ' : ''}{speech.interim}</span>}
+                      {!speech.heard && line}
+                    </p>
+                  </>
+                )}
+
+                {phase === 'leaving' ? (
+                  <span className="answers">
+                    <button type="button" className="answer answer--keep" onMouseDown={e => e.preventDefault()} onClick={keepGoing}>keep going</button>
+                    <button type="button" className="answer" onMouseDown={e => e.preventDefault()} onClick={shut}>close</button>
+                  </span>
+                ) : open && !listening && phase !== 'pending' ? (
+                  // Only in the pause. Nothing competes with your own words while you are still saying them,
+                  // and leaving is a thing that occurs to you between thoughts, not mid-sentence.
+                  // `listen` is the same press as the grip, put where you are already looking. It is a word
+                  // rather than a mic glyph on purpose: the grip's meter already says "listening" far louder
+                  // than an icon could, and a second one here would only compete with it — which is what the
+                  // ear was doing, shaped like a button and answering nothing.
+                  <span className="answers">
+                    {speech.supported && (
+                      <button type="button" className="answer answer--listen" onMouseDown={e => e.preventDefault()} onClick={press}>listen</button>
+                    )}
+                    <button type="button" className="answer" onMouseDown={e => e.preventDefault()} onClick={leave}>close</button>
+                  </span>
+                ) : null}
+              </div>
+
+              {/* The promise T no. 1 made was that nothing was written down. This one writes it down, so it
+                  says where the words go, for as long as they are going there. */}
+              {(phase === 'listening' || phase === 'pending') && (
+                <p className="note note--where">{speech.service} turns what you say into text. The audio leaves this machine.</p>
+              )}
+              {note && <p className="note">{note}</p>}
+
+              {!!offer.length && (
+                <>
+                  <p className="offer-head">{said.trim() ? 'Do you mean these?' : 'It can do these things'}</p>
+                  <div className="chips">
+                    <AnimatePresence mode="popLayout" initial={false}>
+                      {offer.map((c, i) => (
+                        <motion.button key={c.id} type="button" layout={!reduced}
+                          className={`chip chip--${c.kind}${taken.has(c.id) ? ' chip--taken' : ''}${c.id === top?.id && said.trim() ? ' chip--top' : ''}`}
+                          disabled={taken.has(c.id)}
+                          initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+                          exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, transition: { duration: 0.1, ease: [0.32, 0, 0.67, 0] } }}
+                          transition={reduced ? { duration: 0 } : { duration: 0.18, delay: i * 0.012, ease: EASE }}
+                          onClick={() => take(c)}>{c.label}</motion.button>
+                      ))}
+                    </AnimatePresence>
+                  </div>
+                </>
+              )}
+
+              {nothing && (
+                <motion.div className="empty" initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22, ease: EASE }}>
+                  <span>No match. Nothing connected does that yet.</span>
+                  <button type="button" className="chip chip--offer" onMouseDown={e => e.preventDefault()} onClick={askAnyway}>Ask for it anyway</button>
+                </motion.div>
+              )}
+
+              {!!tokens.length && (
+                <div className="make">
+                  <button type="button" className="make-go" onMouseDown={e => e.preventDefault()} onClick={makeRule}>Make the rule</button>
+                </div>
+              )}
             </div>
           )}
 
-          <div className={`field${edge}`}>
-            {typeMode ? (
-              <div className="field-inner">
-                <span className="sr-only" role="status" aria-live="polite">{line}</span>
-                <textarea ref={field} className="input" rows={1} value={query} placeholder={line}
-                  onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-                  onChange={e => { setQuery(e.target.value); setNote(null) }}
-                  onKeyDown={e => {
-                    if (e.key === 'Backspace' && !query && tokens.length) setTokens(t => t.slice(0, -1))
-                    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (top) take(top); else askAnyway() }
-                  }} />
-              </div>
-            ) : (
-              <>
-                {/* What it has committed to reads as words; what it is still deciding stays faint, so you
-                    can watch it change its mind without the page shifting when it settles. */}
-                <p className="input voice-line" role="status" aria-live="polite">
-                  {speech.final && <span className="heard-final">{speech.final}</span>}
-                  {speech.interim && <span className="heard-interim">{speech.final ? ' ' : ''}{speech.interim}</span>}
-                  {!speech.heard && line}
-                </p>
-                {(phase === 'pending' || phase === 'listening') && <Ear live={phase === 'listening'} />}
-              </>
-            )}
-
-            {phase === 'leaving' ? (
-              <span className="answers">
-                <button type="button" className="answer answer--keep" onMouseDown={e => e.preventDefault()} onClick={keepGoing}>keep going</button>
-                <button type="button" className="answer" onMouseDown={e => e.preventDefault()} onClick={shut}>close</button>
-              </span>
-            ) : open && !listening && phase !== 'pending' ? (
-              // Only in the pause. Nothing competes with your own words while you are still saying them,
-              // and leaving is a thing that occurs to you between thoughts, not mid-sentence.
-              <span className="answers">
-                <button type="button" className="answer" onMouseDown={e => e.preventDefault()} onClick={leave}>close</button>
-              </span>
-            ) : null}
-          </div>
-
-          {/* The promise T no. 1 made was that nothing was written down. This one writes it down, so it
-              says where the words go, for as long as they are going there. */}
-          {(phase === 'listening' || phase === 'pending') && (
-            <p className="note note--where">{speech.service} turns what you say into text. The audio leaves this machine.</p>
-          )}
-          {note && <p className="note">{note}</p>}
-
-          {!!offer.length && (
-            <>
-              <p className="offer-head">{said.trim() ? 'Do you mean these?' : 'It can do these things'}</p>
-              <div className="chips">
-                <AnimatePresence mode="popLayout" initial={false}>
-                  {offer.map((c, i) => (
-                    <motion.button key={c.id} type="button" layout={!reduced}
-                      className={`chip chip--${c.kind}${taken.has(c.id) ? ' chip--taken' : ''}${c.id === top?.id && said.trim() ? ' chip--top' : ''}`}
-                      disabled={taken.has(c.id)}
-                      initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-                      exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, transition: { duration: 0.1, ease: [0.32, 0, 0.67, 0] } }}
-                      transition={reduced ? { duration: 0 } : { duration: 0.18, delay: i * 0.012, ease: EASE }}
-                      onClick={() => take(c)}>{c.label}</motion.button>
-                  ))}
-                </AnimatePresence>
-              </div>
-            </>
+          {/* What you made. Switched off, and saying so — nothing here runs, and a toggle that
+              implied otherwise would be the exact dishonesty this episode is about. Turning one on
+              is the lever, which is the next build. */}
+          {!!rules.length && (
+            <section className="rules" aria-label="rules you have made">
+              <h2 className="rules-head">Your rules</h2>
+              <AnimatePresence initial={false}>
+                {rules.map(r => {
+                  const gap = r.steps.find(st => st.kind === 'yours')
+                  return (
+                    <motion.article key={r.id} className="rule" layout={!reduced} transition={spring}
+                      initial={reduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+                      <p className="rule-says">{sentence(r.steps)}</p>
+                      <p className="rule-state">
+                        <span className="rule-off">off</span>
+                        {gap
+                          ? <span className="rule-gap">“{gap.label}” is not connected yet</span>
+                          : <span>nothing is running yet</span>}
+                      </p>
+                    </motion.article>
+                  )
+                })}
+              </AnimatePresence>
+            </section>
           )}
 
-          {nothing && (
-            <motion.div className="empty" initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, ease: EASE }}>
-              <span>No match. Nothing connected does that yet.</span>
-              <button type="button" className="chip chip--offer" onMouseDown={e => e.preventDefault()} onClick={askAnyway}>Ask for it anyway</button>
-            </motion.div>
-          )}
         </div>
-      )}
+      </div>
     </div>
   )
 }

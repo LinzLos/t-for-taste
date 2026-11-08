@@ -36,3 +36,46 @@
 .offer-head { margin: 6px 0 6px; }
 .chips { min-height: 44px; }
 .note--where { margin: 0; }
+
+/* ── the work area ───────────────────────────────────────────────────────────────────────────────
+   v1 positions the grip and the composer absolutely, which is right when the episode is a grip and
+   a field and nothing else. This one makes things that stay on the page, so the parts go back into
+   normal flow: the composer and the rules stack, and the session can scroll when they outgrow it
+   instead of clipping them away. The grid reproduces v1's geometry exactly — grip column 119px,
+   20px gutter, same page padding — so the two builds still look like the same instrument. */
+.session--flow { overflow: auto; }
+.work { display: grid; grid-template-columns: 119px minmax(0, 1fr); gap: 20px;
+  padding: 0 var(--pad) var(--pad); align-items: start; }
+.session--flow .grip { position: static; }
+.session--flow .composer { position: static; }
+.work-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+
+/* ── the way out that makes something ────────────────────────────────────────────────────────────
+   The only control here that is not an exit. It arrives with the first step and not before: an
+   empty composer has nothing to make, and a button that is dead on arrival teaches you to ignore it. */
+.make { display: flex; justify-content: flex-end; }
+.make-go { font-family: var(--sans); font-size: 20px; line-height: 1; padding: 13px 20px;
+  background: var(--live); color: var(--canvas); border-radius: 999px;
+  transition: box-shadow 120ms ease-out, background 120ms ease-out; }
+.make-go:where(:hover) { box-shadow: inset 0 0 0 2px var(--ink); }
+.make-go:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ink); }
+
+/* ── what you walked away with ───────────────────────────────────────────────────────────────────
+   Teal, because the rule is a thing the system now holds — alive, not active. It is deliberately
+   not a card with a switch on it: there is nothing to switch, and a toggle that did nothing would
+   be the "help that isn't" this whole series is arguing against. */
+.rules { display: flex; flex-direction: column; gap: 10px; }
+.rules-head { margin: 0 0 2px; font-family: var(--sans); font-size: 18px; font-weight: 400; color: var(--muted); }
+.rule { padding: 16px 18px; background: var(--field); border-left: 3px solid var(--live); }
+.rule-says { margin: 0 0 8px; font-family: var(--sans); font-size: 22px; line-height: 1.35; color: var(--ink); }
+.rule-state { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  font-family: var(--mono); font-size: 15px; color: var(--muted); }
+/* the state is stated, never only coloured */
+.rule-off { padding: 3px 8px; border: 2px solid var(--line-strong); color: var(--ink);
+  text-transform: uppercase; letter-spacing: .08em; font-size: 12px; line-height: 1; }
+/* a rule holding a step nothing can do says which step, so the gap is information and not a scold */
+.rule-gap { color: var(--active); }
+
+/* `listen` is the grip's press, at the field where your eyes are. Teal: it starts the thing,
+   where `close` only leaves. */
+.answer--listen { color: var(--ink); border-color: var(--live); }
