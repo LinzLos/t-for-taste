@@ -7,3 +7,6 @@ dist
 
 # Local Netlify folder
 .netlify
+
+# FLOWIE reports (npx flowie-check): local only, same as in the portfolio
+.flowie
