@@ -14,7 +14,7 @@
 //   await t4t.press()    open the composer and start listening
 //   t4t.saying('when a') words it is still deciding on
 //   t4t.said('when a page is saved')   words it has committed to
-//   t4t.pick(0)          take the nth offered chip
+//   t4t.pick()           take the chip it would offer first; t4t.pick(2) takes the third on screen
 //   await t4t.pickAndLook(0)   take it, then report what the screen says
 //   t4t.look()           what is on screen right now
 //   t4t.say(3)           speak phrase 3 from the shared list
@@ -158,11 +158,16 @@ export function installFakeVoice() {
     saying: (t: string) => emit('', t),
     said: (t: string) => emit(t, ''),
     stop: () => { rec?.onend?.(); rec = null },
-    async pickAndLook(i = 0) { harness.pick(i); await wait(200); return look() },
-    pick(i = 0) {
+    async pickAndLook(i) { harness.pick(i); await wait(200); return look() },
+    // With no number it takes the best match, not the first chip on screen: the list is grouped by
+    // source now, so the first one drawn is simply the first in the first group.
+    pick(i) {
       const chips = document.querySelectorAll<HTMLButtonElement>('.chip')
-      if (!chips[i]) throw new Error(`no chip at ${i} — on screen: ${all('.chip').join(' · ') || 'none'}`)
-      chips[i].click()
+      const chosen = i === undefined
+        ? document.querySelector<HTMLButtonElement>('.chip--top') ?? [...chips].find(c => !c.disabled)
+        : chips[i]
+      if (!chosen) throw new Error(`no chip${i === undefined ? '' : ` at ${i}`} — on screen: ${all('.chip').join(' · ') || 'none'}`)
+      chosen.click()
     },
     ask: () => document.querySelector<HTMLButtonElement>('.chip--offer')?.click(),
     // The same lines `npm run check:rules` asserts against, fired through the real recogniser path.
@@ -180,9 +185,11 @@ export function installFakeVoice() {
     // Two steps it can do, then one it cannot — the run a recording follows.
     async demo() {
       await harness.press()
-      harness.saying(RUN[0].slice(0, 11)); await wait(400) // caught mid-sentence, so the list is seen narrowing
+      // caught mid-sentence, so the list is seen narrowing — cut on a word, or the half-word matches
+      // nothing and the recording flashes "No match" before the sentence has finished
+      harness.saying(RUN[0].say.split(' ').slice(0, 3).join(' ')); await wait(400)
       for (const line of RUN) {
-        harness.said(line); await wait(450)
+        harness.said(line.say); await wait(450)
         if (document.querySelector('.chip--offer')) harness.ask()
         else harness.pick()
         await wait(450)

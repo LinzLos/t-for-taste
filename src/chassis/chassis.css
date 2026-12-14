@@ -297,8 +297,19 @@ html[data-reduced="true"] .frame-bar, html[data-reduced="true"] .frame-bar .back
   .frame-bar { padding: 10px 14px; gap: 1ch; font-size: 13px; }
   .frame-bar .back { font-size: 18px; }
   .stage-host { padding: 12px; height: auto; min-height: 0; }
-  .stage-host.stage-host--fluid { height: auto; min-height: 0; }
+  /* max-height: none — the desktop rule caps the stage to the window so the caption peeks below it.
+     Here the stage is as tall as its content and the page scrolls, and that cap, left on, cut a
+     growing build off at 662px on a phone. */
+  .stage-host.stage-host--fluid { height: auto; min-height: 0; max-height: none; }
   .stage-box--fluid { height: auto; aspect-ratio: var(--stage-ar); } /* here the episode's frame shape takes over */
+  /* Unless the build asks to grow. A build that makes things which stack marks its root [data-grows];
+     its stage is then at least the frame and as tall as its content, and the page does the scrolling.
+     Without this the stage stayed the frame's square and scrolled inside itself: a scroll within a
+     scroll, on the screen with the least room for one. A build that does not ask is untouched. */
+  .stage-box--fluid:has([data-grows]) { aspect-ratio: auto; }
+  /* position: relative, said outright — .stage is absolute (the later rule wins over .stage--fluid),
+     and an absolute stage inside a box with no height of its own leaves that box 0px tall. */
+  .stage.stage--fluid:has([data-grows]) { position: relative; height: auto; overflow: visible; }
   .transport { padding: 8px 14px; gap: 10px; font-size: 13px; }
   /* the three do not fit on one line here, and letting the year wrap on its own left it stranded at
      the right of an empty row. The mark and the year bookend the first line, the sign-off takes the

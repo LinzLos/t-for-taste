@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useReducedMotion } from '../../../chassis/use-reduced-motion'
-import { asYours, looksLikeWords, match, matchSpoken, type Capability } from '../../../composer/capabilities'
+import { SOURCES, asYours, looksLikeWords, match, matchSpoken, type Capability } from '../../../composer/capabilities'
 import { Gripper, type GripperHandle } from '../../../composer/Gripper'
 import { useMic } from '../../../composer/use-mic'
 import { useSpeech } from '../../../composer/use-speech'
@@ -123,6 +123,13 @@ export default function ShortList() {
   // Taken chips stay in the row, dimmed and disabled. They used to be filtered out, which gave
   // absence two meanings — "you already took it" and "nothing connected does that". It means one.
   const offer = found
+  // The same list, said by where each thing comes from. Flat, it read as the features of one app;
+  // grouped, it reads as what this is connected to here. A request of yours has no source, so it
+  // gets its own group, last. Order inside a group follows the match, best first.
+  const groups = useMemo(
+    () => SOURCES.map(s => ({ ...s, items: offer.filter(c => (c.source ?? 'yours') === s.id) })).filter(g => g.items.length),
+    [offer],
+  )
   const top = useMemo(() => found.find(c => !taken.has(c.id)), [found, taken])
   // Nothing matched, and you have said enough for that to mean something rather than just be early.
   const nothing = said.trim().length > 2 && !top
@@ -186,7 +193,7 @@ export default function ShortList() {
   const spring = reduced ? { duration: 0 } : { type: 'spring' as const, stiffness: 520, damping: 34, mass: 0.7 }
 
   return (
-    <div className="session session--flow"
+    <div className="session session--flow" data-grows
       onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); if (listening) { mic.stop(); speech.stop() } else if (open) leave() } }}>
       <header className="bar">
         <span className="brand">
@@ -222,6 +229,10 @@ export default function ShortList() {
                     ))}
                   </AnimatePresence>
                   {tokens.some(t => t.kind === 'yours') && <span className="built-warn">one step is not connected yet</span>}
+                  {/* At the end of the steps it is made from, not at the foot of the composer. Down there the
+                      grouped list pushed it below the fold as soon as there was anything to make, which hid
+                      the one control that is not an exit. Here it is beside its object and always in view. */}
+                  <button type="button" className="make-go" onMouseDown={e => e.preventDefault()} onClick={makeRule}>Make the rule</button>
                 </div>
               )}
 
@@ -279,19 +290,31 @@ export default function ShortList() {
 
               {!!offer.length && (
                 <>
-                  <p className="offer-head">{said.trim() ? 'Do you mean these?' : 'It can do these things'}</p>
-                  <div className="chips">
-                    <AnimatePresence mode="popLayout" initial={false}>
-                      {offer.map((c, i) => (
-                        <motion.button key={c.id} type="button" layout={!reduced}
-                          className={`chip chip--${c.kind}${taken.has(c.id) ? ' chip--taken' : ''}${c.id === top?.id && said.trim() ? ' chip--top' : ''}`}
-                          disabled={taken.has(c.id)}
-                          initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-                          exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, transition: { duration: 0.1, ease: [0.32, 0, 0.67, 0] } }}
-                          transition={reduced ? { duration: 0 } : { duration: 0.18, delay: i * 0.012, ease: EASE }}
-                          onClick={() => take(c)}>{c.label}</motion.button>
-                      ))}
-                    </AnimatePresence>
+                  {/* "Connected", not "found": the list is authored, nothing here scans the machine,
+                      and a heading that claimed a search would be the one false line on the screen. */}
+                  <p className="offer-head">{said.trim() ? 'Do you mean these?' : 'Connected here'}</p>
+                  <div className="sources">
+                    {groups.map(g => (
+                      <div key={g.id} className="source" role="group" aria-label={g.label}>
+                        <span className="source-name" aria-hidden>{g.label}</span>
+                        <div className="chips">
+                          <AnimatePresence mode="popLayout" initial={false}>
+                            {g.items.map((c, i) => (
+                              <motion.button key={c.id} type="button" layout={!reduced}
+                                className={`chip chip--${c.kind}${taken.has(c.id) ? ' chip--taken' : ''}${c.id === top?.id && said.trim() ? ' chip--top' : ''}`}
+                                disabled={taken.has(c.id)}
+                                // The dimming of a taken chip is animated here, not left to .chip--taken: motion
+                                // writes opacity inline, and inline beat the class, so a step you had already
+                                // taken sat at full strength looking pressable while being disabled.
+                                initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: taken.has(c.id) ? 0.38 : 1, y: 0 }}
+                                exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9, transition: { duration: 0.1, ease: [0.32, 0, 0.67, 0] } }}
+                                transition={reduced ? { duration: 0 } : { duration: 0.18, delay: i * 0.012, ease: EASE }}
+                                onClick={() => take(c)}>{c.label}</motion.button>
+                            ))}
+                          </AnimatePresence>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </>
               )}
@@ -302,12 +325,6 @@ export default function ShortList() {
                   <span>No match. Nothing connected does that yet.</span>
                   <button type="button" className="chip chip--offer" onMouseDown={e => e.preventDefault()} onClick={askAnyway}>Ask for it anyway</button>
                 </motion.div>
-              )}
-
-              {!!tokens.length && (
-                <div className="make">
-                  <button type="button" className="make-go" onMouseDown={e => e.preventDefault()} onClick={makeRule}>Make the rule</button>
-                </div>
               )}
             </div>
           )}

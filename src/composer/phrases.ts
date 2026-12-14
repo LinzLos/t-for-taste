@@ -2,8 +2,8 @@
 // each one still matches what it should, and the browser harness fires the same lines into the real
 // recogniser path (`t4t.say(3)`). When the matcher changes, both move together or the check fails.
 //
-// Grown from the first build's scripts — "when a page", "summ", and the punchline "curate it to my
-// taste", the one thing it cannot do being the thing the series is named after.
+// Grown from the first build's scripts, and the punchline "curate it to my taste": the one thing it
+// cannot do being the thing the series is named after.
 //
 // `want` is the capability id it should offer first, or null for the ones nothing connected can do.
 // Test data only: nothing in `src/episodes` imports this, so it never reaches the bundle.
@@ -37,4 +37,11 @@ export const PHRASES: Phrase[] = [
 ]
 
 // The run the demo plays and a recording follows: two steps it can do, then one it cannot.
-export const RUN = ['when a page is saved', 'summarize it for growers', 'curate it to my taste'] as const
+// Each line names what it should offer first, and `npm run check:rules` holds it to that. The lines
+// used to be bare strings from the first build's world ("when a page is saved"), and when the
+// capability words changed nothing noticed that the run now opened on a miss.
+export const RUN: Phrase[] = [
+  { say: 'when a price changes in the sheet', want: 'price-moved' },
+  { say: 'summarize what changed', want: 'summarize' },
+  { say: 'curate it to my taste', want: null },
+]

@@ -1,9 +1,14 @@
 // A quick check of the chip rules without a browser. `npx tsx scripts/check-rules.ts`
-import { CAPABILITIES, match, matchSpoken, asYours, looksLikeWords } from '../src/composer/capabilities'
-import { PHRASES } from '../src/composer/phrases'
+import { CAPABILITIES, SOURCES, match, matchSpoken, asYours, looksLikeWords } from '../src/composer/capabilities'
+import { PHRASES, RUN } from '../src/composer/phrases'
+
+const known = new Set(SOURCES.map(s => s.id))
 
 const rows: [string, number, number][] = [
   ['every connected capability is offered', match('').length, CAPABILITIES.length],
+  // A capability with no source would silently drop out of the grouped list on screen.
+  ['every capability says where it comes from', CAPABILITIES.filter(c => c.source && known.has(c.source)).length, CAPABILITIES.length],
+  ['the demo run is two it can do, then one it cannot', RUN.map(p => (p.want ? 'y' : 'n')).join('') === 'yyn' ? 1 : 0, 1],
   ['match "summ"', match('summ').length, 1],
   ['match "team"', match('team').length, 2],
   ['match "curate"', match('curate').length, 0],
@@ -29,6 +34,14 @@ for (const p of PHRASES) {
   if (!ok) bad++
   const said = JSON.stringify(p.say).padEnd(32)
   console.log(`${ok ? 'ok  ' : 'FAIL'}  ${said} → ${got ?? 'nothing'}${ok ? '' : ` (want ${p.want ?? 'nothing'})`}${p.note && ok ? `  — ${p.note}` : ''}`)
+}
+// The demo run, held to the same standard: a recording must not open on a miss.
+console.log('\ndemo run:')
+for (const p of RUN) {
+  const got = matchSpoken(p.say)[0]?.id ?? null
+  const ok = got === p.want
+  if (!ok) bad++
+  console.log(`${ok ? 'ok  ' : 'FAIL'}  ${JSON.stringify(p.say).padEnd(38)} → ${got ?? 'nothing'}${ok ? '' : ` (want ${p.want ?? 'nothing'})`}`)
 }
 console.log('yours:', JSON.stringify(asYours('Curate it to my taste')))
 process.exit(bad ? 1 : 0)

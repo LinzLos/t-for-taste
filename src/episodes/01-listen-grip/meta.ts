@@ -89,10 +89,13 @@ export const meta: EpisodeMeta = {
       ],
       values: [],
       status: 'draft',
-      // The list needs room under the field, so this one is taller than the voice slice.
+      // The list needs room under the field, so this one is taller than the voice slice. 650, up from
+      // 560, since the list is grouped by source: five short rows measure 272px where the flat wrap
+      // was 164, and the tallest state (listening, with steps above the field) measured 644. On a
+      // window too short for it the stage scrolls; nothing is cut off.
       stage: { w: 1080, h: 1080 },
       fluidMin: 0,
-      height: 560,
+      height: 650,
     },
   ],
 }
