@@ -6,23 +6,27 @@
          --screenshot=og.png --virtual-time-budget=9000 'http://localhost:5243/scripts/og.html?lede=...'
        sips -Z 1200 og.png --out public/og.png                                                     -->
 <style>
+  /* Every class here carries a prefix the app does not use. The page adopts the app's stylesheets
+     for its faces and tokens, and plain names (.mark, .foot, .lede) are the app's names too: once
+     those sheets load, the app's rules restyle this page. It went unseen at first only because the
+     screenshot was landing before the sheets did. */
   html,body{margin:0;background:#efe9dd}
-  .og{width:1200px;height:630px;box-sizing:border-box;padding:96px 80px 72px;background:#efe9dd;
+  .card-og{width:1200px;height:630px;box-sizing:border-box;padding:96px 80px 72px;background:#efe9dd;
     display:flex;flex-direction:column;position:relative;overflow:hidden}
-  .mark{font-family:"Bevan",Georgia,serif;font-weight:400;font-size:120px;line-height:.92;
+  .card-mark{font-family:"Bevan",Georgia,serif;font-weight:400;font-size:120px;line-height:.92;
     text-transform:lowercase;letter-spacing:-.02em;margin:0;
     color:#efe9dd;-webkit-text-stroke:3px #141210;paint-order:stroke fill;
     text-shadow:7px 7px 0 #141210}
-  .mark i{display:inline-block;width:.17em;height:.17em;margin-left:.075em;border-radius:50%;
+  .card-mark i{display:inline-block;width:.17em;height:.17em;margin-left:.075em;border-radius:50%;
     background:#ff2fa6;transform:translateY(7px)}
-  .lede{font-family:"Courier Prime",monospace;font-size:27px;line-height:1.5;color:#141210;
+  .card-lede{font-family:"Courier Prime",monospace;font-size:27px;line-height:1.5;color:#141210;
     margin:52px 0 0;max-width:520px}
-  .foot{font-family:"Courier Prime",monospace;font-size:21px;color:#67645e;margin:auto 0 0;letter-spacing:.04em}
+  .card-foot{font-family:"Courier Prime",monospace;font-size:21px;color:#67645e;margin:auto 0 0;letter-spacing:.04em}
 </style></head><body>
-<div class="og">
-  <p class="mark">t for<br>taste<i></i></p>
-  <p class="lede" id="lede"></p>
-  <p class="foot" id="foot"></p>
+<div class="card-og">
+  <p class="card-mark">t for<br>taste<i></i></p>
+  <p class="card-lede" id="lede"></p>
+  <p class="card-foot" id="foot"></p>
 </div>
 <script>
   const q = new URLSearchParams(location.search)
@@ -35,6 +39,9 @@
     // episode from the same manifest the portfolio card uses.
     f.contentDocument.head.querySelectorAll('link[rel=stylesheet],style')
       .forEach(n => document.head.appendChild(n.cloneNode(true)))
+    // Ask for the faces by name. Declaring them is not loading them, and the screenshot used to win
+    // the race: the first card went out with the mark in Georgia and the lede in the system mono.
+    for (const face of ['400 120px "Bevan"', '400 27px "Courier Prime"']) document.fonts.load(face)
   }
   document.body.appendChild(f)
   fetch('/episodes.json').then(r => r.json()).then(d => {

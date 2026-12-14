@@ -27,7 +27,9 @@ const entries: ManifestEntry[] = metas
       version,
       versions: m.versions.filter(x => x.status === 'live').length,
       url: `${SITE}/#/${pad(m.number)}`,
-      poster: `${SITE}/posters/${pad(m.number)}.png`,
+      // The poster is of the build the entry describes: 01.png for v1, 01-v2.png for v2. v1 keeps
+      // the plain name it was published under, so its address never changes.
+      poster: `${SITE}/posters/${pad(m.number)}${version > 1 ? `-v${version}` : ''}.png`,
     }]
   })
   .sort((a, b) => b.number - a.number)
