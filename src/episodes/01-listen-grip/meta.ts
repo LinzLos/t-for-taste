@@ -62,7 +62,6 @@ export const meta: EpisodeMeta = {
       title: 'The Short List', // working name — one line to change here and the whole site follows
       material: 'a list of likely matches',
       library: 'motion',
-      changed: 'It writes down what you say now, and shows you only the things it can really do about it.',
       // ELI5, same rule as v1: nothing a person outside the tool has to look up.
       caption: {
         is: 'You say what you want, and it offers back only the things it can really do.',

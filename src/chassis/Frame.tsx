@@ -16,9 +16,9 @@ export function Frame(props: FrameProps) {
   return <BeatsProvider><FrameInner {...props} /></BeatsProvider>
 }
 
-// The versions of one problem, side by side. This is not navigation furniture — the series argues
-// that taste is a set of decisions, and a decision is only legible against the thing it replaced.
-// One version on its own has nothing to show, so the strip stays away until there are two.
+// The versions of one problem, in the header. They sat under the stage in small grey type, where they
+// read as a footnote to the demo instead of the way between two of them. One version on its own has
+// nothing to choose, so the tabs stay away until there are two.
 function Versions({ meta, version, versions }: Omit<FrameProps, 'children'>) {
   if (versions.length < 2) return null
   return (
@@ -33,8 +33,6 @@ function Versions({ meta, version, versions }: Omit<FrameProps, 'children'>) {
           </li>
         ))}
       </ol>
-      {/* v1 has no line here, and should not: there was nothing before it to change. */}
-      {version.changed && <p className="versions-changed"><span>what changed</span>{version.changed}</p>}
     </nav>
   )
 }
@@ -81,6 +79,7 @@ function FrameInner({ meta, version, versions, children }: FrameProps) {
           {/* the wordmark keeps its period here, still and pink; the episode's name is on the stage
               itself, so repeating it in the bar was the same words twice in 40px */}
           <Link to="/" className="back">t for taste<i className="mark-dot" aria-hidden /></Link>
+          <Versions meta={meta} version={version} versions={versions} />
           <button type="button" className="rm-toggle" aria-pressed={reduced} onClick={toggle}>motion {reduced ? 'off' : 'on'}</button>
         </header>
       )}
@@ -88,7 +87,6 @@ function FrameInner({ meta, version, versions, children }: FrameProps) {
         <Suspense fallback={null}>{children}</Suspense>
       </Stage>
       {!record && <Transport />}
-      {!record && <Versions meta={meta} version={version} versions={versions} />}
       {!record && <Caption version={version} />}
       {!record && <Footer />}
     </div>

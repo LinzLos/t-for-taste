@@ -30,8 +30,6 @@ export interface Version {
   material: string
   /** One library per version. Never both on the same element. */
   library: MotionLibrary
-  /** What this version changed, in one line, in the reader's words. Omitted on v1 — nothing before it. */
-  changed?: string
   /** The caption, in the reader's own questions. Each answer is one sentence. */
   caption: {
     /** What it is: the thing in one line. */
