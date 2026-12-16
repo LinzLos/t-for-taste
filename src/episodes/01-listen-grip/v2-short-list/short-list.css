@@ -1,40 +1,43 @@
-/* Only what this episode adds to the shared composer. Everything else is composer.css. */
+/* Only what this build adds to the shared composer. Everything else is composer.css.
+   Every rule is held inside .session--flow, because a stylesheet stays on the page after you leave:
+   unscoped, these followed you back to v1 and moved its chips. :where() adds no weight, so the
+   order against composer.css is the same as if the prefix were not there. */
 
 /* The heading over the list. It is the question the system is asking, so it reads as a question and
    sits closer to the chips than to the field. */
-.offer-head { margin: 14px 0 8px; font-family: var(--sans); font-size: 18px; color: var(--muted); }
+:where(.session--flow) .offer-head { margin: 14px 0 8px; font-family: var(--sans); font-size: 18px; color: var(--muted); }
 
 /* Committed words are words. The ones it is still deciding on stay quiet, so you can watch it settle
    without the line jumping when it does. */
-.heard-final { color: var(--ink); }
-.heard-interim { color: var(--muted); }
+:where(.session--flow) .heard-final { color: var(--ink); }
+:where(.session--flow) .heard-interim { color: var(--muted); }
 
 /* Where the audio goes. Muted, but never hidden and never dismissable: it is on screen for exactly
    as long as the words are leaving the machine. */
-.note--where { color: var(--muted); }
+:where(.session--flow) .note--where { color: var(--muted); }
 
 /* The steps so far. Above the field in both modes, because the field is either your words or your
    typing and neither is a place to park what you already decided. */
-.steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+:where(.session--flow) .steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
 /* Smaller than the field. A step is a decision already made: it should be legible and calm, not
    compete with the words arriving right now. */
-.steps .token { font-size: 18px; padding: 7px 12px; }
-.step { display: inline-flex; align-items: center; gap: 8px; }
-.step-arrow { color: var(--muted); font-family: var(--sans); }
-.steps .built-warn { font-family: var(--sans); font-size: 16px; color: var(--hot); }
+:where(.session--flow) .steps .token { font-size: 18px; padding: 7px 12px; }
+:where(.session--flow) .step { display: inline-flex; align-items: center; gap: 8px; }
+:where(.session--flow) .step-arrow { color: var(--muted); font-family: var(--sans); }
+:where(.session--flow) .steps .built-warn { font-family: var(--sans); font-size: 16px; color: var(--hot); }
 
 /* The list is an answer to the question sitting left-aligned above it, so it starts where the
    question starts. Centred is right for T no. 1, where the row is full and has no heading. */
-.chips { justify-content: flex-start; }
+:where(.session--flow) .chips { justify-content: flex-start; }
 
 /* This build carries more than v1 — steps, field, the disclosure, the question and the list — so
    the rhythm here is tighter than v1's by a few pixels each. On a short laptop the chassis caps the
    stage below its declared height and the session scrolls. */
-.composer { gap: 10px; }
-.steps { margin-bottom: 4px; }
-.offer-head { margin: 6px 0 6px; }
-.chips { min-height: 44px; }
-.note--where { margin: 0; }
+:where(.session--flow) .composer { gap: 10px; }
+:where(.session--flow) .steps { margin-bottom: 4px; }
+:where(.session--flow) .offer-head { margin: 6px 0 6px; }
+:where(.session--flow) .chips { min-height: 44px; }
+:where(.session--flow) .note--where { margin: 0; }
 
 /* ── the work area ───────────────────────────────────────────────────────────────────────────────
    v1 positions the grip and the composer absolutely, which is right when the episode is a grip and
@@ -43,77 +46,77 @@
    instead of clipping them away. The grid reproduces v1's geometry exactly — grip column 119px,
    20px gutter, same page padding — so the two builds still look like the same instrument. */
 .session--flow { overflow: auto; }
-.work { display: grid; grid-template-columns: 119px minmax(0, 1fr); gap: 20px;
+:where(.session--flow) .work { display: grid; grid-template-columns: 119px minmax(0, 1fr); gap: 20px;
   padding: 0 var(--pad) var(--pad); align-items: start; }
 .session--flow .grip { position: static; }
 .session--flow .composer { position: static; }
-.work-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+:where(.session--flow) .work-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
 
 /* ── the way out that makes something ────────────────────────────────────────────────────────────
    The only control here that is not an exit. It arrives with the first step and not before: an
    empty composer has nothing to make, and a button that is dead on arrival teaches you to ignore it.
    It closes the row of steps it is made from, pushed to the row's far end. */
-.steps .make-go { margin-left: auto; }
-.make-go { font-family: var(--sans); font-size: 18px; line-height: 1; padding: 9px 16px;
+:where(.session--flow) .steps .make-go { margin-left: auto; }
+:where(.session--flow) .make-go { font-family: var(--sans); font-size: 18px; line-height: 1; padding: 9px 16px;
   background: var(--live); color: var(--canvas); border-radius: 999px;
   transition: box-shadow 120ms ease-out, background 120ms ease-out; }
-.make-go:where(:hover) { box-shadow: inset 0 0 0 2px var(--ink); }
-.make-go:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ink); }
+:where(.session--flow) .make-go:where(:hover) { box-shadow: inset 0 0 0 2px var(--ink); }
+:where(.session--flow) .make-go:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--ink); }
 
 /* ── what you walked away with ───────────────────────────────────────────────────────────────────
    Teal, because the rule is a thing the system now holds — alive, not active. It is deliberately
    not a card with a switch on it: there is nothing to switch, and a toggle that did nothing would
    be the "help that isn't" this whole series is arguing against. */
-.rules { display: flex; flex-direction: column; gap: 10px; }
-.rules-head { margin: 0 0 2px; font-family: var(--sans); font-size: 18px; font-weight: 400; color: var(--muted); }
-.rule { padding: 16px 18px; background: var(--field); border-left: 3px solid var(--live); }
-.rule-says { margin: 0 0 8px; font-family: var(--sans); font-size: 22px; line-height: 1.35; color: var(--ink); }
-.rule-state { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+:where(.session--flow) .rules { display: flex; flex-direction: column; gap: 10px; }
+:where(.session--flow) .rules-head { margin: 0 0 2px; font-family: var(--sans); font-size: 18px; font-weight: 400; color: var(--muted); }
+:where(.session--flow) .rule { padding: 16px 18px; background: var(--field); border-left: 3px solid var(--live); }
+:where(.session--flow) .rule-says { margin: 0 0 8px; font-family: var(--sans); font-size: 22px; line-height: 1.35; color: var(--ink); }
+:where(.session--flow) .rule-state { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
   font-family: var(--mono); font-size: 15px; color: var(--muted); }
 /* the state is stated, never only coloured */
-.rule-off { padding: 3px 8px; border: 2px solid var(--line-strong); color: var(--ink);
+:where(.session--flow) .rule-off { padding: 3px 8px; border: 2px solid var(--line-strong); color: var(--ink);
   text-transform: uppercase; letter-spacing: .08em; font-size: 12px; line-height: 1; }
 /* a rule holding a step nothing can do says which step, so the gap is information and not a scold */
-.rule-gap { color: var(--active); }
+:where(.session--flow) .rule-gap { color: var(--active); }
 
 /* `listen` is the grip's press, at the field where your eyes are. Teal: it starts the thing,
    where `close` only leaves. */
-.answer--listen { color: var(--ink); border-color: var(--live); }
+:where(.session--flow) .answer--listen { color: var(--ink); border-color: var(--live); }
 
 /* ── the list, by where each thing comes from ────────────────────────────────────────────────────
    Name beside its chips, not above: beside costs 108px over the flat list, above cost 234 and pushed
    the list off a laptop screen. The name is quiet mono, the same voice as the other labels that
    report rather than act, and the column is fixed so the chips of every group start on one line. */
-.sources { display: flex; flex-direction: column; gap: 8px; }
-.source { display: grid; grid-template-columns: 170px minmax(0, 1fr); align-items: center; gap: 12px; }
-.source-name { font-family: var(--mono); font-size: 16px; line-height: 1.2; color: var(--muted); }
+:where(.session--flow) .sources { display: flex; flex-direction: column; gap: 8px; }
+:where(.session--flow) .source { display: grid; grid-template-columns: 170px minmax(0, 1fr); align-items: center; gap: 12px; }
+:where(.session--flow) .source-name { font-family: var(--mono); font-size: 16px; line-height: 1.2; color: var(--muted); }
 /* yours: the same orange outline as the request chips it holds, so the group reads as a gap */
-.source[aria-label='yours'] .source-name { color: var(--active); }
+:where(.session--flow) .source[aria-label='yours'] .source-name { color: var(--active); }
 
 /* ── narrow ──────────────────────────────────────────────────────────────────────────────────────
    Beside the grip there is no room on a phone, which v1 has always known: its composer drops under
    the grip. The flow layout forgot that when it arrived, and left the composer a 140px column with
    seven of nine chips wider than it. Same answer as v1, by the grid's own means. */
 @container (max-width: 640px) {
-  .work { --pad: 16px; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  :where(.session--flow) .work { --pad: 16px; grid-template-columns: minmax(0, 1fr); gap: 12px; }
   /* the button is the drawing's size, not the column's: a full-width invisible target is a trap */
   .session--flow .grip { justify-self: start; }
-  .work-col { gap: 12px; }
+  :where(.session--flow) .work-col { gap: 12px; }
   /* the name goes above its chips here: 170px is half the screen */
-  .source { grid-template-columns: minmax(0, 1fr); gap: 4px; }
-  .source-name { font-size: 13px; }
-  .sources { gap: 10px; }
-  .chips { gap: 8px 8px; min-height: 0; }
+  :where(.session--flow) .source { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  :where(.session--flow) .source-name { font-size: 13px; }
+  :where(.session--flow) .sources { gap: 10px; }
+  :where(.session--flow) .chips { gap: 8px 8px; min-height: 0; }
   /* a long capability wraps inside its chip rather than running off the screen */
-  .chip { white-space: normal; text-align: left; line-height: 1.2; }
-  .offer-head, .rules-head { font-size: 15px; }
-  .note--where, .note { font-size: 13px; line-height: 1.4; }
-  .steps .token { font-size: 15px; padding: 6px 10px; white-space: normal; text-align: left; }
-  .answer { font-size: 14px; padding: 5px 8px; }
-  .make-go { font-size: 15px; padding: 8px 14px; }
-  .rule { padding: 12px 14px; }
-  .rule-says { font-size: 17px; }
-  .rule-state { font-size: 13px; }
+  :where(.session--flow) .chip { white-space: normal; text-align: left; line-height: 1.2; }
+  :where(.session--flow) .offer-head, :where(.session--flow) .rules-head { font-size: 15px; }
+  :where(.session--flow) .note--where, :where(.session--flow) .note { font-size: 13px; line-height: 1.4; }
+  :where(.session--flow) .steps .token { font-size: 15px; padding: 6px 10px; white-space: normal; text-align: left; }
+  :where(.session--flow) .answer { font-size: 14px; padding: 5px 8px; }
+  :where(.session--flow) .make-go { font-size: 15px; padding: 8px 14px; }
+  :where(.session--flow) .rule { padding: 12px 14px; }
+  :where(.session--flow) .rule-says { font-size: 17px; }
+  :where(.session--flow) .rule-state { font-size: 13px; }
 }
 /* On a phone the chassis gives the stage the recording's square. v1 fits in a square; this build
    makes things that stack, and a square that scrolls inside a page that scrolls is the nested

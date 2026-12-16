@@ -56,6 +56,17 @@ export default function ShortList() {
   const speech = useSpeech()
   const listening = mic.state === 'on' || mic.state === 'pending'
 
+  // They fail separately, but they stop together. If the words are refused the meter would go on
+  // holding the microphone under a sign that says there is none; if the microphone is refused or
+  // drops, the recogniser would go on sending audio out. `listening` and `speech.state` are in the
+  // deps so that a retry which fails the same way is caught again.
+  const { stop: stopMic } = mic
+  const { stop: stopSpeech } = speech
+  const speechFailed = speech.state === 'denied' || speech.state === 'error'
+  const micFailed = mic.state === 'denied' || mic.state === 'lost' || mic.state === 'unsupported'
+  useEffect(() => { if (speechFailed && listening) stopMic() }, [speechFailed, listening, stopMic])
+  useEffect(() => { if (micFailed && speech.state === 'on') stopSpeech() }, [micFailed, speech.state, stopSpeech])
+
   const shut = useCallback(() => {
     mic.stop(); mic.dismiss(); speech.stop(); speech.clear(); speech.dismiss()
     setOpen(false); setTokens([]); setQuery(''); setNote(null); setLeaving(false)
