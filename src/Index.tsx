@@ -85,15 +85,12 @@ export function Index() {
       <ol className="episode-list">
         {rows.map(meta => {
           const live = latestLive(meta)
-          const builds = meta.versions.filter(v => v.status === 'live').length
           return (
             <li key={meta.slug} data-status={live ? 'live' : 'draft'}>
-              {/* her row (Figma 239:338): the name, and one line on what it explores. Mono, ruled, nothing else.
-                  The count is the only thing added: an episode with more than one build says so, because
-                  that is the reason to open it rather than read the blurb and move on. */}
+              {/* her row (Figma 239:338): the name, and one line on what it explores. Mono, ruled, nothing else. */}
               <Link to={`/${pad(meta.number)}`}>
                 <span className="label">t no. {meta.number}</span>
-                <span className="name">{meta.title}{builds > 1 && <i className="builds">{builds} builds</i>}</span>
+                <span className="name">{meta.title}</span>
                 <span className="blurb">{meta.blurb ?? live?.material}</span>
               </Link>
             </li>

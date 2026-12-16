@@ -20,7 +20,13 @@ export function Caption({ version: meta }: { version: Version }) {
           {/* Shut until asked for. The colours are a lookup, not part of the read — open on the page
               they outweighed the demo above them and took the scroll with them. */}
           <details className="palette-well">
-            <summary>The palette</summary>
+            <summary>
+              {/* the first three colours, the build's signature, as a taste of what is inside */}
+              <span className="palette-dots" aria-hidden>
+                {meta.palette.flatMap(g => g.items).slice(0, 3).map(c => <i key={c.hex} style={{ background: c.hex }} />)}
+              </span>
+              The palette
+            </summary>
             <div className="palette">
             {meta.palette.map(g => (
               <section key={g.group}>
