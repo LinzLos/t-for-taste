@@ -156,7 +156,7 @@ export default function ShortList() {
   // workflow shows at a glance which of its steps are real and which are still requests.
   const askAnyway = useCallback(() => {
     const label = said.trim(); if (!label) return
-    if (!looksLikeWords(label)) { setNote('Not sure what that means. Try words, like: summarize it for #growers'); return }
+    if (!looksLikeWords(label)) { setNote('Not sure what that means. Try a few words, like: send an email'); return }
     const c = asYours(label)
     setLearned(l => (l.some(x => x.id === c.id) ? l : [...l, c]))
     take(c)
@@ -190,12 +190,12 @@ export default function ShortList() {
 
   const line = phase === 'leaving' ? 'You have something here. Keep going, or close?'
     : phase === 'pending' ? 'The browser is asking for the microphone.'
-    : phase === 'listening' ? (speech.heard ? '' : 'Listening. Say what it should do.')
+    : phase === 'listening' ? (speech.heard ? '' : 'Listening. What should it do?')
     : phase === 'stopped' ? (speech.heard ? '' : 'Stopped listening.')
     : phase === 'denied' ? 'Microphone not allowed. Type instead.'
     : phase === 'unsupported' ? 'This browser cannot turn speech into text. Type instead.'
-    : phase === 'error' ? 'The words stopped arriving. Press the grip to try again, or type.'
-    : tokens.length ? 'and then…' : 'Describe your workflow'
+    : phase === 'error' ? 'Voice stopped working. Press the grip to try again, or type.'
+    : tokens.length ? 'and then…' : 'What should it do?'
 
   const gripLabel = !open ? 'open the composer and listen' : listening ? 'stop listening' : 'listen again'
   const gripMode = phase === 'listening' ? 'listening' : phase === 'pending' ? 'pending' : phase === 'typing' ? 'typing' : open ? 'open' : 'rest'
@@ -209,7 +209,7 @@ export default function ShortList() {
       <header className="bar">
         <span className="brand">
           <span className="agent">The Short List</span>
-          <span className="tagline">Say it, and see what it can actually do.</span>
+          <span className="tagline">Say what you want. See what it can do.</span>
         </span>
         <span className="scope">
           <span className="status" data-tone={tone} aria-live="polite">{status}</span>
@@ -295,15 +295,15 @@ export default function ShortList() {
               {/* The promise T no. 1 made was that nothing was written down. This one writes it down, so it
                   says where the words go, for as long as they are going there. */}
               {(phase === 'listening' || phase === 'pending') && (
-                <p className="note note--where">{speech.service} turns what you say into text. The audio leaves this machine.</p>
+                <p className="note note--where">{speech.service} turns your voice into text, so the audio leaves your device.</p>
               )}
               {note && <p className="note">{note}</p>}
 
               {!!offer.length && (
                 <>
-                  {/* "Connected", not "found": the list is authored, nothing here scans the machine,
-                      and a heading that claimed a search would be the one false line on the screen. */}
-                  <p className="offer-head">{said.trim() ? 'Do you mean these?' : 'Connected here'}</p>
+                  {/* Never "found": the list is authored, nothing here scans the machine, and a heading that
+                      claimed a search would be the one false line on the screen. */}
+                  <p className="offer-head">{said.trim() ? 'Do you mean these?' : 'What it can do'}</p>
                   <div className="sources">
                     {groups.map(g => (
                       <div key={g.id} className="source" role="group" aria-label={g.label}>
@@ -333,8 +333,8 @@ export default function ShortList() {
               {nothing && (
                 <motion.div className="empty" initial={reduced ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.22, ease: EASE }}>
-                  <span>No match. Nothing connected does that yet.</span>
-                  <button type="button" className="chip chip--offer" onMouseDown={e => e.preventDefault()} onClick={askAnyway}>Ask for it anyway</button>
+                  <span>It can't do that yet.</span>
+                  <button type="button" className="chip chip--offer" onMouseDown={e => e.preventDefault()} onClick={askAnyway}>Add it anyway</button>
                 </motion.div>
               )}
             </div>

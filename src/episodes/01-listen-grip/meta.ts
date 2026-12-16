@@ -21,12 +21,12 @@ export const meta: EpisodeMeta = {
       // Lindsay's edit, 2026-09-09. Four fixes: the answers named as they appear on screen, "I" → "It"
       // (the tool never speaks in the first person), and the last line made grammatical.
       caption: {
-        is: 'A voice button that smiles and dances when you talk.',
-        does: 'Press the grip and it listens through your mic, nothing else. The dots unroll into a sound meter, and only your voice moves it. Press again and it asks: go on, keep it, or close.',
-        why: 'A thing you press, that answers only you when you need it. It can be put away and brought back.',
+        is: "A mic button with a face.",
+        does: "Press it and talk. The dots move with your voice. Press it again to stop.",
+        why: "It only listens when you press it, and you can see that it hears you.",
         // Used to point at "t no. 2, The Short List" as a separate episode. It is v2 of this one now,
         // which is a better sentence anyway: the next version is a click away, not a different page.
-        not: "It doesn't write down what you say. v2 does, and says where the words go. This one is only the press, and the listening.",
+        not: "It doesn't record you or write down your words. Version 2 turns them into text.",
       },
       // Six colours, one job each. The three that mean something are the ones a viewer has to learn.
       // Every colour the episode uses, and the one job each has. Restraint is not a short list — it is
@@ -34,19 +34,19 @@ export const meta: EpisodeMeta = {
       // Grouped the way Lindsay laid them out: what a colour is for comes before what it is.
       palette: [
         { group: 'States', items: [
-          { hex: '#ff6a1f', job: 'you are doing something', use: 'typing, asking, listening — the live edge' },
-          { hex: '#1b998b', job: 'the system is alive', use: 'status dot at rest, the name, standing by' },
-          { hex: '#ff9b71', job: 'trouble', use: 'refused, unsupported, lost' },
+          { hex: '#ff6a1f', job: 'in use', use: 'typing, asking, listening' },
+          { hex: '#1b998b', job: 'ready', use: 'the status dot and the name' },
+          { hex: '#ff9b71', job: 'trouble', use: 'no microphone, or it disconnected' },
         ] },
         { group: 'Copy', items: [
-          { hex: '#98978f', job: 'quiet words', use: 'helper copy, idle status, the request pill' },
-          { hex: '#eaefd3', job: 'words', use: 'anything you typed or the tool said' },
+          { hex: '#98978f', job: 'quiet words', use: 'hints and status' },
+          { hex: '#eaefd3', job: 'words', use: 'what you type and what it says' },
         ] },
         { group: 'Surface', items: [
-          { hex: '#241f27', job: 'the ground', use: 'the canvas everything sits on' },
-          { hex: '#352c3c', job: 'the field', use: 'the composer and the grip plate' },
-          { hex: '#3f3547', job: 'edges', use: 'the bar rule, the grip edge, the dot grid' },
-          { hex: '#4f4459', job: 'edges, one step up', use: 'borders that must be seen: answers, tags' },
+          { hex: '#241f27', job: 'background', use: 'behind everything' },
+          { hex: '#352c3c', job: 'panels', use: 'the text box and the grip' },
+          { hex: '#3f3547', job: 'edges', use: 'lines and the dot grid' },
+          { hex: '#4f4459', job: 'brighter edges', use: 'around buttons' },
         ] },
       ],
       values: [],
@@ -64,26 +64,26 @@ export const meta: EpisodeMeta = {
       library: 'motion',
       // ELI5, same rule as v1: nothing a person outside the tool has to look up.
       caption: {
-        is: 'You say what you want, and it offers back only the things it can really do.',
-        does: 'Press the grip and talk. Your words appear as you say them, and the list underneath narrows to what matches. Pick one and it becomes a step. Ask for something it cannot do and it keeps the request, marked as yours, instead of pretending. Make the rule and your steps become one sentence on the page, switched off.',
-        why: 'A system that guesses confidently is worse than one that shows its short list. You can see the whole of what it can reach, so what is missing is information too.',
-        not: 'This one does write down what you say, unlike v1, and the field says where those words go. Nothing is saved anywhere yet, and nothing runs. Where a step gets sent, and who it reaches, is the next build.',
+        is: "A way to set up a task by talking.",
+        does: "Press the grip and say what you want. The list shrinks to what it can do. Pick your steps, then make a rule.",
+        why: "You can see what it can do, so you don't have to guess. If it can't do something, it says so.",
+        not: "It's a demo. No real apps are connected, and the rules don't run. Unlike version 1, your voice goes online to become text.",
       },
       palette: [
         { group: 'States', items: [
-          { hex: '#ff6a1f', job: 'you are doing something', use: 'typing, listening — the live edge' },
-          { hex: '#1b998b', job: 'the system is alive', use: 'status dot at rest, the name, a match it can do' },
-          { hex: '#ff9b71', job: 'trouble', use: 'refused, no speech in this browser' },
+          { hex: '#ff6a1f', job: 'in use', use: 'typing, listening, the steps you pick' },
+          { hex: '#1b998b', job: 'ready', use: 'the status dot, the name, Make the rule' },
+          { hex: '#ff9b71', job: 'trouble', use: 'no microphone, or no speech in this browser' },
         ] },
         { group: 'Copy', items: [
-          { hex: '#98978f', job: 'quiet words', use: 'helper copy, the words it is still deciding on' },
-          { hex: '#eaefd3', job: 'words', use: 'what you said, once it has committed to it' },
+          { hex: '#98978f', job: 'quiet words', use: 'hints, and words it is still working out' },
+          { hex: '#eaefd3', job: 'words', use: 'what you said' },
         ] },
         { group: 'Surface', items: [
-          { hex: '#241f27', job: 'the ground', use: 'the canvas everything sits on' },
-          { hex: '#352c3c', job: 'the field', use: 'the composer and the grip plate' },
-          { hex: '#3f3547', job: 'edges', use: 'the bar rule, the grip edge, the dot grid' },
-          { hex: '#4f4459', job: 'edges, one step up', use: 'borders that must be seen: chips, tags' },
+          { hex: '#241f27', job: 'background', use: 'behind everything' },
+          { hex: '#352c3c', job: 'panels', use: 'the text box and the grip' },
+          { hex: '#3f3547', job: 'edges', use: 'lines and the dot grid' },
+          { hex: '#4f4459', job: 'brighter edges', use: 'around buttons' },
         ] },
       ],
       values: [],

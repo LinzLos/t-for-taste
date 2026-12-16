@@ -151,7 +151,7 @@ export default function LiveSession() {
   const askAnyway = useCallback(() => {
     const label = query.trim(); if (!label) return
     // Not words, not a request. Say so, keep the text so it can be fixed, and mint nothing.
-    if (!looksLikeWords(label)) { setNote('Not sure what that means. Try words, like: summarize it for #growers'); return }
+    if (!looksLikeWords(label)) { setNote('Not sure what that means. Try a few words, like: send an email'); return }
     const c = asYours(label)
     setLearned(l => (l.some(x => x.id === c.id) ? l : [...l, c]))
     take(c)
@@ -282,15 +282,15 @@ export default function LiveSession() {
   const placeholder = phase === 'leaving' && (leaving === 'voice' || !query) ? ask // the question sits in the box unless your own words are there
     : phase === 'pending' ? 'The browser is asking for the microphone.'
     : phase === 'listening' ? (
-        mic.quiet ? `Hearing nothing${mic.device ? ` from ${mic.device}` : ''}. Check which mic your browser is using.`
-        : again ? 'Listening again. In the full build your words would land here. Not this one.'
-        : `Listening${mic.device ? ` through ${mic.device}` : ''}. Say what it should do.`)
+        mic.quiet ? `Can't hear anything${mic.device ? ` from ${mic.device}` : ''}. Check your mic.`
+        : again ? 'Listening again. This version does not write down your words.'
+        : `Listening${mic.device ? ` through ${mic.device}` : ''}. Say anything.`)
     : phase === 'stopped' ? 'Stopped listening. Nothing you said was saved.'
     : phase === 'cancelled' ? 'Stopped asking for the microphone.'
     : phase === 'denied' ? 'Microphone not allowed. Press the grip to try again, or type.'
     : phase === 'unsupported' ? 'No microphone in this browser. Try Safari or Chrome, or type.'
-    : phase === 'lost' ? 'The microphone went away. Press the grip to try again, or type.'
-    : tokens.length ? 'and then…' : 'Describe your workflow'
+    : phase === 'lost' ? 'The microphone disconnected. Press the grip to try again, or type.'
+    : tokens.length ? 'and then…' : 'What should it do?'
   // A three-way cycle is not a toggle: the grip's name is its next effect.
   const gripLabel = !open ? 'open the composer and listen' : listening ? 'stop listening' : 'close the composer'
   const gripMode = phase === 'listening' ? 'listening' : phase === 'pending' ? 'pending' : phase === 'typing' ? 'typing' : open ? 'open' : 'rest'
@@ -308,7 +308,7 @@ export default function LiveSession() {
       <header className="bar">
         <span className="brand">
           <span className="agent">The Listen Grip</span>
-          <span className="tagline">Compose a workflow out loud.</span>
+          <span className="tagline">Press the grip and talk.</span>
         </span>
         <span className="scope">
           {project ? (

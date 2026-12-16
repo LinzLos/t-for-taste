@@ -7,7 +7,7 @@ export function Caption({ version: meta }: { version: Version }) {
   return (
     <aside className={meta.palette?.length ? 'caption caption--split' : 'caption caption--plain'}>
       <div className="caption-col">
-        <h2>The call</h2>
+        <h2>About this version</h2>
         <dl>
           <dt>What it is</dt><dd>{meta.caption.is}</dd>
           <dt>What it does</dt><dd>{meta.caption.does}</dd>
