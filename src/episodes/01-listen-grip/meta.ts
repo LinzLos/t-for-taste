@@ -9,7 +9,7 @@ export const meta: EpisodeMeta = {
   number: 1,
   slug: 'listen-grip',
   title: 'The Listen Grip', // her name for it (2026-09-08, definite article 2026-09-10)
-  blurb: 'A shape around starting a conversation.',
+  blurb: 'A mic button that shows you what it can do.',
   embeddable: true,
   versions: [
     {
@@ -87,14 +87,15 @@ export const meta: EpisodeMeta = {
         ] },
       ],
       values: [],
-      status: 'draft',
+      status: 'live',
+      published: '2026-12-15',
       // The list needs room under the field, so this one is taller than the voice slice. 650, up from
       // 560, since the list is grouped by source: five short rows measure 272px where the flat wrap
-      // was 164, and the tallest state (listening, with steps above the field) measured 644. On a
-      // window too short for it the stage scrolls; nothing is cut off.
+      // was 164. 710, up again, for the tallest state: listening, three steps, and a group
+      // for the one that is yours. On a window too short for it the stage scrolls; nothing is cut off.
       stage: { w: 1080, h: 1080 },
       fluidMin: 0,
-      height: 650,
+      height: 710,
     },
   ],
 }

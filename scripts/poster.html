@@ -99,9 +99,11 @@
 
   function fit() {
     const d = f.contentDocument; if (!d) return false
-    dress(d)
     const g = d.querySelector('.grip'), c = d.querySelector('.composer')
     if (!g || !c) return false
+    // Only once the build is on screen. Borrowed any earlier, the dev server had not put its font
+    // sheet in yet, and since this happens once the poster stayed in Georgia for good.
+    dress(d)
     const a = g.getBoundingClientRect(), b = c.getBoundingClientRect()
     if (!a.width || !b.width) return false
     const top = 16, bot = 42, side = 22

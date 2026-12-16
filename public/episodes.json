@@ -1,15 +1,15 @@
 {
   "series": "t for taste",
-  "generated": "2026-11-08T20:20:04.031Z",
+  "generated": "2026-12-16T01:48:25.041Z",
   "episodes": [
     {
-      "material": "an LED meter on a grip",
+      "material": "a list of likely matches",
       "library": "motion",
       "caption": {
-        "is": "A voice button that smiles and dances when you talk.",
-        "does": "Press the grip and it listens through your mic, nothing else. The dots unroll into a sound meter, and only your voice moves it. Press again and it asks: go on, keep it, or close.",
-        "why": "A thing you press, that answers only you when you need it. It can be put away and brought back.",
-        "not": "It doesn't write down what you say. v2 does, and says where the words go. This one is only the press, and the listening."
+        "is": "A way to set up a task by talking.",
+        "does": "Press the grip and say what you want. The list shrinks to what it can do. Pick your steps, then make a rule.",
+        "why": "You can see what it can do, so you don't have to guess. If it can't do something, it says so.",
+        "not": "It's a demo. No real apps are connected, and the rules don't run. Unlike version 1, your voice goes online to become text."
       },
       "palette": [
         {
@@ -17,18 +17,18 @@
           "items": [
             {
               "hex": "#ff6a1f",
-              "job": "you are doing something",
-              "use": "typing, asking, listening — the live edge"
+              "job": "in use",
+              "use": "typing, listening, the steps you pick"
             },
             {
               "hex": "#1b998b",
-              "job": "the system is alive",
-              "use": "status dot at rest, the name, standing by"
+              "job": "ready",
+              "use": "the status dot, the name, Make the rule"
             },
             {
               "hex": "#ff9b71",
               "job": "trouble",
-              "use": "refused, unsupported, lost"
+              "use": "no microphone, or no speech in this browser"
             }
           ]
         },
@@ -38,12 +38,12 @@
             {
               "hex": "#98978f",
               "job": "quiet words",
-              "use": "helper copy, idle status, the request pill"
+              "use": "hints, and words it is still working out"
             },
             {
               "hex": "#eaefd3",
               "job": "words",
-              "use": "anything you typed or the tool said"
+              "use": "what you said"
             }
           ]
         },
@@ -52,45 +52,45 @@
           "items": [
             {
               "hex": "#241f27",
-              "job": "the ground",
-              "use": "the canvas everything sits on"
+              "job": "background",
+              "use": "behind everything"
             },
             {
               "hex": "#352c3c",
-              "job": "the field",
-              "use": "the composer and the grip plate"
+              "job": "panels",
+              "use": "the text box and the grip"
             },
             {
               "hex": "#3f3547",
               "job": "edges",
-              "use": "the bar rule, the grip edge, the dot grid"
+              "use": "lines and the dot grid"
             },
             {
               "hex": "#4f4459",
-              "job": "edges, one step up",
-              "use": "borders that must be seen: answers, tags"
+              "job": "brighter edges",
+              "use": "around buttons"
             }
           ]
         }
       ],
       "values": [],
-      "published": "2026-09-10",
+      "published": "2026-12-15",
       "stage": {
         "w": 1080,
         "h": 1080
       },
       "fluidMin": 0,
-      "height": 460,
+      "height": 710,
       "number": 1,
       "slug": "listen-grip",
       "title": "The Listen Grip",
-      "versionTitle": "Live Session",
-      "blurb": "A shape around starting a conversation.",
+      "versionTitle": "The Short List",
+      "blurb": "A mic button that shows you what it can do.",
       "embeddable": true,
-      "version": 1,
-      "versions": 1,
+      "version": 2,
+      "versions": 2,
       "url": "https://t-for-taste.netlify.app/#/01",
-      "poster": "https://t-for-taste.netlify.app/posters/01.png"
+      "poster": "https://t-for-taste.netlify.app/posters/01-v2.png"
     }
   ]
 }
